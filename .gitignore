@@ -13,3 +13,5 @@ stacks/*/work/
 stacks/site/www/
 # local backups of runtime config (e.g. before an image upgrade)
 stacks/*/conf.bak-*/
+# private local notes (ips, hostnames) - never public
+*.local.md

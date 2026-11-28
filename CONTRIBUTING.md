@@ -1,7 +1,7 @@
 # homelab: operating rules
 
 this repo is the source of truth for my proxmox homelab. architecture, design decisions and restore steps are in [README.md](README.md); the agent lxc is described in [hermes/README.md](hermes/README.md).
-environment-specific details (ips, backup job, current inventory) are in a local notes file (`*.local.md`, gitignored, local only).
+environment-specific details (ips, backup job, current inventory) are in a local notes file (`*.local.md`, gitignored, never committed).
 
 ## rules
 
@@ -12,13 +12,13 @@ environment-specific details (ips, backup job, current inventory) are in a local
    - if neither is possible, say so and give the latest backup: `pvesm list hdd-backups | grep lxc-<id>`.
 3. **never without my explicit ok:** reboot/shutdown (host or ct), `pct stop`, deleting volumes/disks/backups/snapshots, `docker volume rm` / `docker system prune`, changes to firewall, network, bridges, dns, tailscale.
 4. **ssh keys only.** never type, store, read out or forward passwords. don't print secrets (`.env`, `~/.hermes/.env`, `auth.json`, tailscale keys).
-5. **git: commit only as `13c37 <69517127+13c37@users.noreply.github.com>`**, no co-author or tool attribution.
+5. **git: commit only as `13c37 <69517127+13c37@users.noreply.github.com>`**, without co-author or tool attribution lines.
    - **push without asking** when nothing can go down: docs, `.gitignore`, ci, read-only status scripts, small compose changes to non-critical stacks (homepage, uptime-kuma). say afterwards what was pushed.
    - **ask before push** for anything that can take down the server, dns or the network: the adguard stack (every redeploy = short lan dns outage), the site stack (public site), jellyfin/adguard image bumps, network/firewall/tailscale, `deploy/`. never force-push or rewrite history without asking.
    - **delete branches without asking** once their pr is merged into `main` and everything is fine (deploy ran, stack healthy): local and remote. ask before deleting unmerged branches. say afterwards what was deleted.
 6. **stacks are gitops.** change compose files here → push/pr → merge to `main`; ct 100 deploys on its own (`deploy/`, timer every 5 min, `git merge --ff-only`). **never edit files in `/opt/homelab` on the server**: that breaks the ff-only deploy. merging to `main` = deploying.
 7. **site stack:** always `docker compose up -d --force-recreate` (caddy shares the namespace of the tailscale sidecar).
-8. **this repo is public:** never commit ips, hostnames from the lan, tailnet names or secrets. those go in `.env` (server) or the local notes file (here).
+8. **this repo is public:** never commit ips, hostnames from the lan, tailnet names or secrets. those go in `.env` (server) or the local notes file (`*.local.md`).
 
 ## writing style: lowercase only
 
