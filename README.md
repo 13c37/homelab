@@ -61,7 +61,7 @@ flowchart LR
 ## layout
 
 ```
-.github/workflows/      ci: secret scan, compose validation, lain build + tests
+.github/workflows/      ci: secret scan, compose validation, shellcheck, lain build + tests
 deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site content sync
 docker/daemon.json      docker daemon settings inside the lxc (log rotation)
 docs/decisions.md       rejected ideas and open items

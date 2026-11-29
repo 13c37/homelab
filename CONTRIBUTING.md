@@ -30,7 +30,7 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 
 ## testing
 
-- ci on every pr and on `main`: gitleaks secret scan over the full history and `docker compose config -q` for every stack.
+- ci on every pr and on `main`: gitleaks secret scan over the full history `docker compose config -q` for every stack, and shellcheck on the scripts in `deploy/`, `status/` and `hermes/`.
 - lain: ci (`.github/workflows/lain.yml`, on changes under `stacks/lain/lavamusic/`) builds the builder image (the patch applies on the pinned sha, bun build), then runs `node_modules/.bin/tsc --noEmit -p .` and `bun test` in it with dummy `TOKEN`, `CLIENT_ID` and `NODES` (the config schema needs them).
 - after a deploy: `journalctl -u homelab-deploy` clean, `docker ps` healthy, the site answers over https, dns resolves.
 - backups: test a restore under a new ct id every few months (see the readme).

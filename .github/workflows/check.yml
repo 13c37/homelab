@@ -2,6 +2,7 @@ name: check
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -26,3 +27,6 @@ jobs:
             echo "checking $f"
             docker compose -f "$f" config -q
           done
+
+      - name: Lint shell scripts
+        run: shellcheck deploy/*.sh status/*.sh hermes/*.sh
