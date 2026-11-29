@@ -14,7 +14,7 @@ checked live on the server: the checkout in ct 100, this repo and github `main` 
 | jellyfin | running, healthy. quick sync transcoding, media read-only. |
 | uptime-kuma | running, healthy. monitors every service incl. the public site. |
 | homepage | running, healthy. dashboard. |
-| site | running. caddy behind a tailscale funnel sidecar, strict csp (no inline scripts). content: `index.html`, `lang-init.js`, `controls.js`, `rain.js` (german/english, theme toggle, rain), server-only in `www/`. |
+| site | running. caddy behind a tailscale funnel sidecar, strict csp (no inline scripts). content: `index.html`, `lang-init.js`, `controls.js`, `rain.js` (german/english, theme toggle, rain), live copy in `www/` on the server, versioned copy in a private repo (synced by hand). |
 | lain | running. discord music bot (lavamusic + lavalink + yt-cipher, youtube via oauth). prefixes `lain` and `tanya`. features: short and category help, repeat/back/last/again, typo hints, youtube fallback offers, 247 mode, server and personal stats (`lain stats`, `lain top`), plain lowercase replies, reacts instead of talking. llm chat is built but **off** (`LLM_URL` not set). |
 
 ## agent (ct 101)
