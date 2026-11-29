@@ -82,6 +82,7 @@ runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the websit
 - **public website without port forwarding:** a tailscale container in userspace mode publishes the site through tailscale funnel with automatic https. the home ip stays hidden and it works behind cgnat.
 - **pinned image versions, updated through renovate prs** instead of `latest`: every update is reviewed with its changelog and can be rolled back by reverting one commit.
 - **bounded docker logs** ([docker/daemon.json](docker/daemon.json)): the default log driver grows without limit and would eventually fill the 30 gb container disk. `local` driver, 3 × 10 mb per container.
+- **`live-restore`** in the same file: a docker update restarts only the daemon, not the containers, so dns and the site stay up.
 - **automatic os security updates in the docker lxc** (`unattended-upgrades`, debian security only). docker itself and the proxmox host are updated by hand, because those updates restart every container or need a reboot.
 - **media is read-only for jellyfin**; writes only go through the samba share.
 - **ai agent in its own lxc, model on the main pc:** the agent can run commands, so it is isolated from the docker services, and inference runs on a real gpu over the lan. details in [hermes/](hermes).

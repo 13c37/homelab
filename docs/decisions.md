@@ -24,4 +24,3 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - [ ] decide whether the agent stays as is or gets replaced by another tool.
 - [ ] more storage or a private photo cloud (bigger hdd, immich): considered, not decided.
 - [ ] unattended-upgrades in the agent lxc (os updates are by hand now).
-- [ ] docker runs with `live-restore: false`, so a docker update restarts every container (about a minute without dns).
