@@ -71,7 +71,7 @@ hermes/                 AI agent LXC: setup notes + non-secret config examples
 stacks/<service>/       one docker compose stack per service (/opt/stacks/<service> on the server)
 ```
 
-runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the website content are not part of the repo.
+runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the website content are not part of the repo (the live site copy is on the server, a versioned copy is in a private repo).
 
 ## design decisions
 
@@ -131,7 +131,7 @@ Renovate PR → CI (secret scan + compose validation) → I review & merge → s
 - `git merge --ff-only`: if a file was edited by hand on the server, the deploy stops instead of overwriting it.
 - a failed stack is retried on the next run; logs: `journalctl -u homelab-deploy`.
 
-server-specific values (tailscale auth key, node name, allowed hosts) live in each stack's `.env` (see `.env.example`), the website content in `stacks/site/www/` — both stay on the server only.
+server-specific values (tailscale auth key, node name, allowed hosts) live in each stack's `.env` (see `.env.example`), the website content in `stacks/site/www/`. `.env` stays on the server only; the live site copy is on the server and a versioned copy is in a private repo.
 
 **updates:** every image is pinned to an exact version. [renovate](renovate.json) checks weekly and opens a pull request per update (patch updates grouped).
 
