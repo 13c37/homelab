@@ -1,0 +1,31 @@
+name: lain
+
+on:
+  push:
+    paths: ["stacks/lain/lavamusic/**", ".github/workflows/lain.yml"]
+  pull_request:
+    paths: ["stacks/lain/lavamusic/**", ".github/workflows/lain.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # the builder stage applies lain.patch to the pinned upstream sha, installs and builds
+      - name: Build (patch applies, bun build)
+        run: docker build --target builder -t lain-builder stacks/lain/lavamusic
+
+      - name: Typecheck
+        run: docker run --rm lain-builder node_modules/.bin/tsc --noEmit -p .
+
+      # dummy env only so the config schema loads; tests never connect anywhere
+      - name: Tests
+        run: >
+          docker run --rm
+          -e TOKEN=ci -e CLIENT_ID=0
+          -e 'NODES=[{"id":"ci","host":"localhost","port":2333,"authorization":"ci"}]'
+          lain-builder bun test
