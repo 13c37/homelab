@@ -1,21 +1,21 @@
-# hermes — self-hosted ai agent
+# hermes: self-hosted ai agent
 
-[hermes agent](https://github.com/NousResearch/hermes-agent) (nous research) running in its own lxc on the proxmox host, reachable from my phone through a private telegram bot. the model runs **locally on my gaming pc** via lm studio — no cloud llm, no api costs, prompts never leave the house.
+[hermes agent](https://github.com/NousResearch/hermes-agent) (nous research) running in its own lxc on the proxmox host, reachable from my phone through a private telegram bot. the model runs **locally on my main pc** via lm studio: no cloud llm, no api costs, prompts never leave the house.
 
 ## how it fits together
 
 ```mermaid
 flowchart LR
-  tg[Telegram app<br>on phone] <-->|bot API| tgapi[(Telegram)]
-  subgraph pve[Proxmox VE]
-    subgraph ct[LXC 'hermes' · Debian 13 · unprivileged]
-      gw[Hermes gateway<br>systemd service]
+  tg[telegram app<br>on phone] <-->|bot api| tgapi[(telegram)]
+  subgraph pve[proxmox ve]
+    subgraph ct[lxc 'hermes' · debian 13 · unprivileged]
+      gw[hermes gateway<br>systemd service]
     end
   end
-  gw <-->|outbound polling, HTTPS| tgapi
-  gw -->|OpenAI-compatible API<br>LAN only, :1234| lms
-  subgraph pc[Gaming PC · Windows]
-    lms[LM Studio server<br>Gemma 4 12B QAT on GPU]
+  gw <-->|outbound polling, https| tgapi
+  gw -->|openai-compatible api<br>lan only, :1234| lms
+  subgraph pc[main pc · windows]
+    lms[lm studio server<br>gemma 4 12b qat on gpu]
   end
 ```
 
@@ -35,17 +35,19 @@ same model, settings and prompt (~380 tokens output, 32k context, all 48 layers 
 | **vulkan llama.cpp** | **58.9 tok/s** | **0.09 s** |
 | rocm llama.cpp | 49.0 tok/s | 11.7 s |
 
-→ **vulkan** is used: ~17 % faster and no warm-up delay. rocm was uninstalled.
+**vulkan** is used: ~17 % faster and no warm-up delay. rocm was uninstalled.
 
 thinking mode is left **off** for the agent: on a 12b model it multiplies response time for little quality gain.
 
 ## design decisions
 
 - **separate lxc, not inside the docker lxc.** the agent can execute commands and edit files; keeping it in its own container limits the blast radius and lets me snapshot/restore it independently.
-- **inference on the gaming pc, not on the server.** the server has a 2-core cpu and an igpu — useless for llms. the pc's 16 gb gpu runs a 12b model at interactive speed. trade-off: the agent only answers while the pc is on (accepted; it's a personal assistant, not a 24/7 service).
+- **inference on the main pc, not on the server.** the server has a 2-core cpu and an igpu, useless for llms. the pc's 16 gb gpu runs a 12b model at interactive speed. trade-off: the agent only answers while the pc is on (accepted; it's a personal assistant, not a 24/7 service).
 - **qat 4-bit weights** instead of a regular post-training quant: near full-precision quality at ~¼ of the memory.
 - **telegram via outbound polling:** the gateway connects out to telegram, so nothing is exposed to the internet and it works behind ds-lite/cgnat, same as the website.
 - **access locked down:** the gateway denies every user that isn't on the allowlist (`TELEGRAM_ALLOWED_USERS`, numeric user id, not @username). bot token and allowlist live in `~/.hermes/.env` on the container, never in this repo.
+- **lm studio reachable from the agent only:** the windows firewall allows the api port only from the agent lxc (both have dhcp reservations on the router); lm studio's own broad allow rules are disabled.
+- **in the nightly proxmox backup:** agent memory, skills and config are restorable.
 
 ## setup (summary)
 
@@ -77,13 +79,8 @@ see [`config.example.yaml`](config.example.yaml) and [`.env.example`](.env.examp
 
 every evening the agent posts a status report to telegram: containers and health, disks, ssd thin pool, last night's backups, auto-deploy state, pending os updates and open renovate prs.
 
-- **no llm involved:** a cron job with `--no-agent` runs [`homelab-report.example.sh`](homelab-report.example.sh), so the report also arrives while the gaming pc is off and can't hallucinate an "all good".
+- **no llm involved:** a cron job with `--no-agent` runs [`homelab-report.example.sh`](homelab-report.example.sh), so the report also arrives while the main pc is off and can't hallucinate an "all good".
 - **read-only by construction, not by prompt:** the agent's ssh key is accepted by the docker lxc and the proxmox host only with a forced command (`restrict,command="…"` in `authorized_keys`). whatever the model types, the hosts only ever run [`status/status-docker.sh`](../status/status-docker.sh) / [`status/status-pve.sh`](../status/status-pve.sh).
 - changes to the servers are never done by the local model; they go through reviewed pull requests.
 
-## open items
-
-- [x] windows firewall: tcp 1234 allowed **only** from the hermes lxc (private profile); lm studio's own broad allow rules disabled
-- [x] dhcp reservations on the router for the agent lxc and the pc (stable endpoint + firewall rule)
-- [ ] optional: wake-on-lan from the agent so it can wake the pc itself
-- [x] included in the nightly proxmox backup job (agent memory, skills and config are restorable)
+open items (wake-on-lan, os updates) are in [docs/decisions.md](../docs/decisions.md#open).
