@@ -43,7 +43,7 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 - **merged by hand, at a planned time:** anything that can take down the server, dns or the network: the adguard stack (every redeploy is a short lan dns outage), the site stack (public site), jellyfin and adguard image bumps, network, firewall, tailscale, `deploy/`. no force-push or history rewrite.
 - branches are deleted once their pr is merged and the deploy ran fine.
 - **site stack:** always `docker compose up -d --force-recreate` (caddy shares the network namespace of the tailscale sidecar).
-- **docker package updates restart every container** (`live-restore: false`): about a minute without dns. plan them.
+- **docker package updates keep containers running** (`live-restore: true` in `docker/daemon.json`); only the daemon restarts.
 
 ## layout on the server
 
