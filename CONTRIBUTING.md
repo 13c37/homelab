@@ -4,7 +4,6 @@ this repo is the source of truth for my proxmox homelab: architecture, design de
 
 ## git and prs
 
-- commit only as `13c37 <69517127+13c37@users.noreply.github.com>`, without co-author or tool attribution lines.
 - work on a branch, open a pr, squash-merge it once ci is green (title = pr title), then delete the branch.
 - lasting decisions go into this file or `docs/` in the same pr that makes them.
 
