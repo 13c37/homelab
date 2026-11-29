@@ -68,7 +68,7 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 | ct 100 `docker` | `ssh docker`, or `ssh pve 'pct exec 100 -- <cmd>'` |
 | ct 101 `hermes` | `ssh hermes`, or `ssh pve 'pct exec 101 -- <cmd>'` |
 
-the `docker` alias logs into the proxmox host and enters ct 100 through a remote command, so it only works for an interactive shell: `ssh docker "<cmd>"` and `scp docker:...` fail. for one-off commands use `ssh pve 'pct exec 100 -- <cmd>'`; to copy files out of ct 100, stream a tar through it, e.g. `ssh -T pve 'pct exec 100 -- tar -C <dir> -cf - .' | tar -C <local-dir> -xf -` (git bash).
+the `docker` and `hermes` aliases log into the proxmox host and enter their ct through a remote command, so they only work for an interactive shell: `ssh docker "<cmd>"` and `ssh hermes "<cmd>"` fail, and `scp docker:...` / `scp hermes:...` run on the proxmox host, not in the ct (they copy the host's files, or fail when the path doesn't exist there). for one-off commands use `ssh pve 'pct exec <id> -- <cmd>'`; to copy files out of a ct, stream a tar through it, e.g. `ssh -T pve 'pct exec <id> -- tar -C <dir> -cf - .' | tar -C <local-dir> -xf -` (git bash).
 
 ## layout on the server
 
