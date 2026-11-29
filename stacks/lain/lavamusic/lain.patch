@@ -1810,7 +1810,7 @@ index 6c7c9da6..996fbc7d 100644
  	}
  }
 diff --git a/src/events/player/TrackEnd.ts b/src/events/player/TrackEnd.ts
-index cd0f8139..cca86669 100644
+index cd0f8139..332a9cb3 100644
 --- a/src/events/player/TrackEnd.ts
 +++ b/src/events/player/TrackEnd.ts
 @@ -1,7 +1,8 @@
@@ -1823,18 +1823,28 @@ index cd0f8139..cca86669 100644
  import { updateSetup } from "../../utils/SetupSystem";
  
  export default class TrackEnd extends Event {
-@@ -12,7 +13,8 @@ export default class TrackEnd extends Event {
+@@ -12,12 +13,18 @@ export default class TrackEnd extends Event {
  		});
  	}
  
 -	public async run(player: Player, _track: Track | null, _payload: TrackStartEvent): Promise<void> {
 +	public async run(player: Player, _track: Track | null, payload: TrackEndEvent): Promise<void> {
 +		stats.trackEnded(player.guildId, payload?.reason ?? "finished"); // lain: stats
++		// lain: a looping song restarts by itself: keep its "playing:" line; TrackStart
++		// sees the flag and posts nothing. set before any await, trackStart can follow fast.
++		const looping = player.repeatMode === "track" && payload?.reason === "finished";
++		if (looping) player.set("lainLooping", true);
  		const guild = this.client.guilds.cache.get(player.guildId);
  		if (!guild) return;
  
+ 		const locale = await this.client.db.getLanguage(player.guildId);
+ 		await updateSetup(this.client, guild, locale);
++		if (looping) return; // lain: keep the line
+ 
+ 		const messageId = player.get<string | undefined>("messageId");
+ 		if (!messageId) return;
 diff --git a/src/events/player/TrackStart.ts b/src/events/player/TrackStart.ts
-index 0e77103f..7b4e714a 100644
+index 0e77103f..150a6095 100644
 --- a/src/events/player/TrackStart.ts
 +++ b/src/events/player/TrackStart.ts
 @@ -17,6 +17,7 @@ import { I18N, t } from "../../structures/I18n";
@@ -1845,15 +1855,22 @@ index 0e77103f..7b4e714a 100644
  import { trackStart } from "../../utils/SetupSystem";
  
  export default class TrackStart extends Event {
-@@ -28,6 +29,7 @@ export default class TrackStart extends Event {
+@@ -28,6 +29,9 @@ export default class TrackStart extends Event {
  	}
  
  	public async run(player: Player, track: Track | null, _payload: TrackStartEvent): Promise<void> {
 +		if (track) stats.trackStarted(player.guildId, track); // lain: stats
++		const looped = player.get<boolean | undefined>("lainLooping") === true; // lain: set in TrackEnd
++		if (looped) player.set("lainLooping", false); // lain
  		const guild = this.client.guilds.cache.get(player.guildId);
  		if (!guild) return;
  		if (!player.textChannelId) return;
-@@ -41,7 +43,7 @@ export default class TrackStart extends Event {
+@@ -37,11 +41,11 @@ export default class TrackStart extends Event {
+ 
+ 		const locale = await this.client.db.getLanguage(guild.id);
+ 
+-		if (player.voiceChannelId) {
++		if (player.voiceChannelId && !looped) { // lain: same song, same status
  			await this.client.utils.setVoiceStatus(
  				this.client,
  				player.voiceChannelId,
@@ -1862,9 +1879,12 @@ index 0e77103f..7b4e714a 100644
  			);
  		}
  
-@@ -72,8 +74,13 @@ export default class TrackStart extends Event {
+@@ -70,10 +74,15 @@ export default class TrackStart extends Event {
+ 			if (textChannel) {
+ 				await trackStart(setup.messageId, textChannel, player, track, this.client, locale);
  			}
- 		} else {
+-		} else {
++		} else if (!looped) { // lain: a looping song keeps its line, no new one per round
  			const message = await channel.send({
 -				embeds: [embed],
 -				components: [createButtonRow(player)],

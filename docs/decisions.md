@@ -34,6 +34,7 @@ the lasting design decisions with their reasons are in the readme ("design decis
 - 2026-11-29: docs split into `CONTRIBUTING.md` (rules), `docs/state.md` (state) and this file; the old lain design notes and plan under `docs/` were folded in here and removed. rule change: low-risk changes go through a pr and are merged without asking (before: pushed to `main` directly). git history rewritten once (old rules file renamed to `CONTRIBUTING.md` in every commit, tool mentions dropped from files, `.gitignore` and two commit messages), force-pushed with the "protect main" ruleset paused for the push; server checkout reset once. old commits stay reachable on github through the pull request refs and pages (#2–#31); only github support can purge those.
 - 2026-11-29: site content versioned in a private repo (step 1, manual sync).
 - 2026-11-29: site content auto-sync (step 2): ct 100 pulls the private repo every 5 min with a read-only deploy key and copies only the web files into `www/` in place (`deploy/site-sync.sh`), separate from `homelab-deploy`.
+- 2026-11-29: lain stays quiet while a song loops: no new "playing:" line per round, the first one stays.
 
 ## open
 - [ ] vaultwarden (password manager), reachable over tailscale only.
