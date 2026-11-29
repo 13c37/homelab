@@ -68,6 +68,8 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 | ct 100 `docker` | `ssh docker`, or `ssh pve 'pct exec 100 -- <cmd>'` |
 | ct 101 `hermes` | `ssh hermes`, or `ssh pve 'pct exec 101 -- <cmd>'` |
 
+the `docker` alias logs into the proxmox host and enters ct 100 through a remote command, so it only works for an interactive shell: `ssh docker "<cmd>"` and `scp docker:...` fail. for one-off commands use `ssh pve 'pct exec 100 -- <cmd>'`; to copy files out of ct 100, stream a tar through it, e.g. `ssh -T pve 'pct exec 100 -- tar -C <dir> -cf - .' | tar -C <local-dir> -xf -` (git bash).
+
 ## layout on the server
 
 - ct 100: repo checkout at `/opt/homelab`, `/opt/stacks` → `/opt/homelab/stacks`.
