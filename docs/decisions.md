@@ -17,6 +17,7 @@ the lasting design decisions with their reasons are in the readme ("design decis
 - weakening windows smb security to allow guest access.
 - rocm runtime in lm studio (vulkan is faster, no warm-up); thinking mode for the agent.
 - an explicit `dependencyDashboard` in `renovate.json` (already on via `config:recommended`, triggered a migration notice).
+- other music bots instead of lavamusic: red-discordbot + audio cog (a full framework for one job), jmusicbot (unmaintained), muse (slash commands only), an own bot (needless effort). watchtower auto-updates for the bot.
 - lain stats: plain counters instead of a play log; auto posts, scheduled recaps, dms, a web dashboard, cross-server totals, backfill.
 
 ## history
