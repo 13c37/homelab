@@ -53,7 +53,7 @@ flowchart LR
 | [uptime kuma](stacks/uptime-kuma) | uptime monitoring of every service, including the public site | `:3001`, lan + tailscale |
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
 | [site](stacks/site) | static website served by caddy, public through tailscale funnel | internet (https) |
-| [lain](stacks/lain) | discord music bot (lavamusic + lavalink), plain-text replies | discord only, no host ports |
+| [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies; the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [hermes agent](hermes) | self-hosted ai agent with a local model on the main pc, chat through a private telegram bot | telegram (allowlisted user only) |
 | backups | nightly proxmox backup of both lxcs to the hdd | |
@@ -61,8 +61,8 @@ flowchart LR
 ## layout
 
 ```
-.github/workflows/      ci: secret scan, compose validation, shellcheck, lain build + tests
-deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site content sync
+.github/workflows/      ci: secret scan, compose validation, shellcheck
+deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site and bot sync
 docker/daemon.json      docker daemon settings inside the lxc (log rotation)
 docs/decisions.md       rejected ideas and open items
 hermes/                 ai agent lxc: setup notes and non-secret config examples
@@ -111,6 +111,8 @@ renovate pr → ci → review & merge → server pulls → docker compose up -d
 - polling instead of a webhook, because the server accepts no inbound connections.
 
 **website content** lives in a private repo, so this one stays config only. a second timer (`site-sync`, every 5 minutes) pulls it with a read-only deploy key and copies an allowlist of web files (html, css, js, images, fonts) from the commit into `stacks/site/www/`. files are replaced one by one (temp file, then rename), so caddy's bind mount keeps working and the site never restarts. a commit without `index.html` is refused, and a broken sync never holds back stack deploys. logs: `journalctl -u site-sync`.
+
+**bot code** (lain, a patched lavamusic) is private too, because the upstream license forbids publishing modified versions. a third timer (`lain-sync`, every 5 minutes) pulls it to `/opt/lain` with a read-only deploy key and rebuilds the bot when it changed; the stack itself stays here. logs: `journalctl -u lain-sync`.
 
 **secrets** (tailscale auth key, bot tokens, allowed hosts) live in each stack's `.env` on the server; `.env.example` shows the shape. new stack: `cp .env.example .env`, fill it in, `chmod 600 .env`, `docker compose up -d`.
 

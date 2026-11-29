@@ -1,0 +1,9 @@
+[Unit]
+Description=Rebuild the discord bot from its private repo
+After=network-online.target docker.service
+Wants=network-online.target
+ConditionPathExists=/opt/lain/.git
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/deploy/lain-sync.sh
