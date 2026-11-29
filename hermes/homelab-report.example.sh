@@ -11,5 +11,6 @@ echo; echo "— docker —"
 ssh $O "root@$DOCKER_IP" 2>/dev/null || echo "⚠️ docker LXC unreachable"
 echo; echo "— proxmox —"
 ssh $O "root@$PVE_IP" 2>/dev/null || echo "⚠️ Proxmox host unreachable"
-echo; n=$(curl -fsS --max-time 10 https://api.github.com/repos/13c37/homelab/pulls | grep -c '"number":')
+echo; n=$(curl -fsS --max-time 10 'https://api.github.com/search/issues?q=repo:13c37/homelab+is:pr+is:open+author:app/renovate' \
+  | sed -n 's/.*"total_count": *\([0-9]*\).*/\1/p')
 echo "🔀 open Renovate PRs: ${n:-?}"
