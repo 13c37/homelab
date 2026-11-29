@@ -14,6 +14,13 @@ NEW=$(git rev-parse HEAD)
 LAST=$(cat "$STATE" 2>/dev/null || echo "$NEW")
 [ "$LAST" = "$NEW" ] && { echo "$NEW" > "$STATE"; exit 0; }
 
+# after a history rewrite the last deployed commit no longer exists; the files are the same,
+# so there is nothing to redeploy
+if ! git cat-file -e "$LAST^{commit}" 2>/dev/null; then
+  echo "last deployed commit $LAST is gone, taking $NEW as deployed"
+  echo "$NEW" > "$STATE"; exit 0
+fi
+
 fail=0
 for s in $(git diff --name-only "$LAST" "$NEW" -- stacks/ | cut -d/ -f2 | sort -u); do
   [ -f "stacks/$s/compose.yaml" ] || continue

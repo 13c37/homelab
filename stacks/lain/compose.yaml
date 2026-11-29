@@ -38,11 +38,12 @@ services:
     networks:
       - lavalink
 
-  # bot: lain = lavamusic from a pinned upstream commit + lain.patch and her voice
-  # (see lavamusic/Dockerfile). update = bump the sha there and the image tag here.
+  # bot: lain = lavamusic from a pinned upstream commit + a patch, kept in a private repo
+  # (the upstream license forbids publishing it). lain-sync checks it out at /opt/lain and
+  # rebuilds on change. upstream update = bump the sha there and the image tag here.
   lavamusic:
     container_name: lavamusic
-    build: ./lavamusic
+    build: /opt/lain
     image: lain-lavamusic:32e5f73
     pull_policy: build
     restart: unless-stopped
