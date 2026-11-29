@@ -1,6 +1,6 @@
 #!/bin/sh
 # ~/.hermes/scripts/homelab-report.sh: daily status report, delivered to Telegram by a Hermes cron job.
-# Pure script, no LLM, so it also runs while the gaming PC (LM Studio) is off.
+# Pure script, no LLM, so it also runs while the main PC (LM Studio) is off.
 # The SSH key is restricted to one forced command per host, so this can only READ status.
 DOCKER_IP="<docker-ip>"   # fill in
 PVE_IP="<pve-ip>"         # fill in
