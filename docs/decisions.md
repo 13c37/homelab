@@ -35,6 +35,7 @@ the lasting design decisions with their reasons are in the readme ("design decis
 - 2026-11-29: site content versioned in a private repo (step 1, manual sync).
 - 2026-11-29: site content auto-sync (step 2): ct 100 pulls the private repo every 5 min with a read-only deploy key and copies only the web files into `www/` in place (`deploy/site-sync.sh`), separate from `homelab-deploy`.
 - 2026-11-29: lain stays quiet while a song loops: no new "playing:" line per round, the first one stays.
+- 2026-11-29: ci for lain: build of the builder image, typecheck and tests on every change to `stacks/lain/lavamusic/`.
 
 ## open
 - [ ] vaultwarden (password manager), reachable over tailscale only.
