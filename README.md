@@ -64,14 +64,14 @@ flowchart LR
 proxmox/docker-lxc.conf LXC definition (unprivileged, nesting, iGPU passthrough, HDD bind mount)
 samba/smb.conf          file share config
 docker/daemon.json      Docker daemon settings inside the LXC (log rotation)
-deploy/                 auto-deploy: script + systemd timer (merge to main = deploy)
+deploy/                 auto-deploy: scripts + systemd timers (merge to main = deploy; site content sync)
 status/                 read-only status scripts for the agent's daily report
 .github/workflows/      CI: secret scan (gitleaks) + compose file validation
 hermes/                 AI agent LXC: setup notes + non-secret config examples
 stacks/<service>/       one docker compose stack per service (/opt/stacks/<service> on the server)
 ```
 
-runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the website content are not part of the repo (the live site copy is on the server, a versioned copy is in a private repo).
+runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the website content are not part of the repo (the website content lives in a private repo, the server pulls it, see "deployment").
 
 ## design decisions
 
@@ -131,7 +131,12 @@ Renovate PR → CI (secret scan + compose validation) → I review & merge → s
 - `git merge --ff-only`: if a file was edited by hand on the server, the deploy stops instead of overwriting it.
 - a failed stack is retried on the next run; logs: `journalctl -u homelab-deploy`.
 
-server-specific values (tailscale auth key, node name, allowed hosts) live in each stack's `.env` (see `.env.example`), the website content in `stacks/site/www/`. `.env` stays on the server only; the live site copy is on the server and a versioned copy is in a private repo.
+**website content:** kept in a private repo, so this repo stays config only. a second timer (`site-sync`, every 5 minutes) pulls it on ct 100 into `/opt/site` with a read-only deploy key for that one repo, and copies the web files of the commit (html, css, js, images, fonts; an allowlist, so readme and ci files stay private) into `stacks/site/www/`:
+- files are replaced one by one in place (write a temp file, then rename), so caddy's bind mount keeps working and the site never restarts; files removed from the repo are removed from `www/`.
+- it copies from the commit, not the working tree, and pulls `--ff-only`, so a stray edit on the server is never published and a diverged checkout stops the sync instead of being overwritten.
+- a commit without `index.html` is refused. it runs apart from `homelab-deploy`, so a broken site sync never holds back stack deploys. logs: `journalctl -u site-sync`.
+
+server-specific values (tailscale auth key, node name, allowed hosts) live in each stack's `.env` (see `.env.example`). `.env` stays on the server only.
 
 **updates:** every image is pinned to an exact version. [renovate](renovate.json) checks weekly and opens a pull request per update (patch updates grouped).
 

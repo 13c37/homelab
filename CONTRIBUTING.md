@@ -53,7 +53,8 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 
 ### deploy
 - **stacks are gitops.** change files here → pr → merge to `main`; ct 100 deploys on its own (`deploy/`, timer every 5 min, `git merge --ff-only`, only changed stacks). merging to `main` = deploying.
-- **never edit files in `/opt/homelab` on the server**: that breaks the ff-only deploy.
+- **never edit files in `/opt/homelab` on the server**: that breaks the ff-only deploy. the one writer there is `deploy/site-sync.sh`, into the gitignored `stacks/site/www/`.
+- **site content** comes from a private repo: ct 100 pulls it every 5 min (`site-sync` timer, checkout `/opt/site`, read-only deploy key) and copies only the allowlisted web files. don't copy files into `www/` by hand and don't edit `/opt/site`; change the site repo instead. the repo's name stays out of this public repo.
 - **merge without asking** (ci green) when nothing can go down: docs, `.gitignore`, ci, read-only status scripts, small compose changes to non-critical stacks (homepage, uptime-kuma). say afterwards what was merged.
 - **ask before merging** anything that can take down the server, dns or the network: the adguard stack (every redeploy = short lan dns outage), the site stack (public site), jellyfin/adguard image bumps, network/firewall/tailscale, `deploy/`. never force-push or rewrite history without asking.
 - **delete branches without asking** once their pr is merged and the deploy ran fine (stack healthy): local and remote. ask before deleting unmerged branches.
@@ -73,7 +74,8 @@ the `docker` and `hermes` aliases log into the proxmox host and enter their ct t
 ## layout on the server
 
 - ct 100: repo checkout at `/opt/homelab`, `/opt/stacks` → `/opt/homelab/stacks`.
-- deploy logs: `journalctl -u homelab-deploy` (ct 100). agent logs: `journalctl -u hermes-gateway` (ct 101).
+- ct 100: site repo checkout at `/opt/site` (remote and deploy key only on the server).
+- deploy logs: `journalctl -u homelab-deploy` and `journalctl -u site-sync` (ct 100). agent logs: `journalctl -u hermes-gateway` (ct 101).
 - backups: vzdump on `hdd-backups` (`/mnt/hdd/backups/dump`), see `/etc/pve/jobs.cfg`.
 
 ## quick status

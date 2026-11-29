@@ -14,7 +14,7 @@ checked live on the server: the checkout in ct 100, this repo and github `main` 
 | jellyfin | running, healthy. quick sync transcoding, media read-only. |
 | uptime-kuma | running, healthy. monitors every service incl. the public site. |
 | homepage | running, healthy. dashboard. |
-| site | running. caddy behind a tailscale funnel sidecar, strict csp (no inline scripts). content: `index.html`, `lang-init.js`, `controls.js`, `rain.js` (german/english, theme toggle, rain), live copy in `www/` on the server, versioned copy in a private repo (synced by hand). |
+| site | running. caddy behind a tailscale funnel sidecar, strict csp (no inline scripts). content: `index.html`, `lang-init.js`, `controls.js`, `rain.js` (german/english, theme toggle, rain), source in a private repo, ct 100 pulls it into `www/` every 5 min (`site-sync`). |
 | lain | running. discord music bot (lavamusic + lavalink + yt-cipher, youtube via oauth). prefixes `lain` and `tanya`. features: short and category help, repeat/back/last/again, typo hints, youtube fallback offers, 247 mode, server and personal stats (`lain stats`, `lain top`), plain lowercase replies, reacts instead of talking. llm chat is built but **off** (`LLM_URL` not set). |
 
 ## agent (ct 101)
@@ -25,5 +25,5 @@ checked live on the server: the checkout in ct 100, this repo and github `main` 
 ## operations
 - backups: nightly vzdump of ct 100 + ct 101 to the hdd, keep the last 7. no off-site copy (accepted risk). host config backed up by hand before host updates.
 - updates: renovate opens prs mondays 00:00–05:59 (patch updates grouped), merged by hand. debian security updates automatic in ct 100 only; host, docker packages and ct 101 by hand.
-- deploy: merge to `main` → ct 100 pulls within 5 min and redeploys only changed stacks.
+- deploy: merge to `main` → ct 100 pulls within 5 min and redeploys only changed stacks. site content: push to the private site repo's `main` → live within 5 min, no restart.
 - file share: samba share `media`, dedicated user, no guest access, mapped as a drive on the windows pc.

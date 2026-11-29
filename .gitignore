@@ -9,7 +9,7 @@ stacks/*/config/
 stacks/*/cache/
 stacks/*/conf/
 stacks/*/work/
-# website content: the live copy is on the server, the versioned copy is in a private repo
+# website content: lives in a private repo, written here on the server by deploy/site-sync.sh
 stacks/site/www/
 # local backups of runtime config (e.g. before an image upgrade)
 stacks/*/conf.bak-*/

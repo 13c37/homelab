@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync the site content from its private repo
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/site/.git
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/deploy/site-sync.sh
