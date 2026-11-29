@@ -48,4 +48,5 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 ## layout on the server
 
 - docker lxc: repo checkout at `/opt/homelab`, `/opt/stacks` → `/opt/homelab/stacks`; site repo checkout at `/opt/site`, bot repo checkout at `/opt/lain`.
+- proxmox host: no checkout. `status/status-pve.sh` is installed by hand as `/usr/local/bin/homelab-status` (the agent key's forced command); reinstall it after changing the script.
 - logs: `journalctl -u homelab-deploy`, `-u site-sync` and `-u lain-sync` (docker lxc), `journalctl -u hermes-gateway` (agent lxc).
