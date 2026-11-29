@@ -31,7 +31,7 @@ the lasting design decisions with their reasons are in the readme ("design decis
 - 2026-11-26: discord music bot stack added as "tanya": pinned lavamusic build, youtube oauth, yt-cipher sidecar, pinned youtube-source snapshot. renamed to "lain" with a text-only quiet patch; `tanya` kept as a second prefix; lavalink and bun pinned exactly.
 - 2026-11-27: repeat/back/last/again, typo hints, youtube fallback offers, delete replies with the command, stats (play log, design: 30 s counts as played, everyone sees everyone's stats, rolling week/month/year, busiest hour in europe/berlin), llm chat built but off by default, help reworked; 247 dropped.
 - 2026-11-28: 247 back, mention says lain, `current` alias, plain replies, reacts instead of talking. one-off cleanup of extra ct 100 backups ran.
-- 2026-11-29: docs split into `CONTRIBUTING.md` (rules), `docs/state.md` (state) and this file; the old lain design notes and plan under `docs/` were folded in here and removed. rule change: low-risk changes go through a pr and are merged without asking (before: pushed to `main` directly).
+- 2026-11-29: docs split into `CONTRIBUTING.md` (rules), `docs/state.md` (state) and this file; the old lain design notes and plan under `docs/` were folded in here and removed. rule change: low-risk changes go through a pr and are merged without asking (before: pushed to `main` directly). git history rewritten once (old rules file renamed to `CONTRIBUTING.md` in every commit, tool mentions dropped from files, `.gitignore` and two commit messages), force-pushed with the "protect main" ruleset paused for the push; server checkout reset once. old commits stay reachable on github through the pull request refs and pages (#2–#31); only github support can purge those.
 
 ## open
 - [ ] vaultwarden (password manager), reachable over tailscale only.
@@ -46,4 +46,3 @@ the lasting design decisions with their reasons are in the readme ("design decis
 - [ ] ct 101 has no unattended-upgrades; os updates by hand.
 - [ ] docker in ct 100 has `live-restore: false`, so docker updates restart every container.
 - [ ] the site content (`stacks/site/www/`) is only on the server and in its backups; no versioned copy.
-- [ ] two old commit messages in the public history mention the agent tool (`6586d6a`, `8c08df2`); fixing them needs a history rewrite + force-push (ask first).
