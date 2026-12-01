@@ -1,0 +1,12 @@
+[Unit]
+Description=Ping the external heartbeat check, which alerts when the pings stop
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/homelab-heartbeat.env
+
+[Service]
+Type=oneshot
+# HEARTBEAT_URL=https://hc-ping.com/<uuid>, only on the server (chmod 600)
+EnvironmentFile=/etc/homelab-heartbeat.env
+DynamicUser=yes
+ExecStart=/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HEARTBEAT_URL}

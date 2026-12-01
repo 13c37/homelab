@@ -1,0 +1,9 @@
+[Unit]
+Description=Ping the external heartbeat check every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

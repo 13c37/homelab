@@ -85,6 +85,7 @@ runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the websit
 - **`live-restore`** in the same file: a docker update restarts only the daemon, not the containers, so dns and the site stay up.
 - **automatic os security updates in the docker lxc** (`unattended-upgrades`, debian security only). docker itself and the proxmox host are updated by hand, because those updates restart every container or need a reboot.
 - **media is read-only for jellyfin**; writes only go through the samba share.
+- **outside heartbeat:** uptime kuma and the daily report run on the server itself, so they go silent together with it. a timer in the docker lxc ([deploy/heartbeat.timer](deploy/heartbeat.timer)) pings an external check (healthchecks.io) every 5 minutes; when the pings stop (power, router, internet or the lxc down), the check alerts me. outbound only, no server of my own outside the house. the ping url lives only on the server (`/etc/homelab-heartbeat.env`).
 - **ai agent in its own lxc, model on the main pc:** the agent can run commands, so it is isolated from the docker services, and inference runs on a real gpu over the lan. details in [hermes/](hermes).
 
 ## problems i ran into
