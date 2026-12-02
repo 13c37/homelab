@@ -15,25 +15,27 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 - keep the original case only where changing it would break something: code, identifiers (`homelab-deploy`), file names and paths, commands, env vars, urls, and anything inside `backticks` or code blocks.
 - commits: conventional commits, lowercase subject, e.g. `fix(site): recreate caddy with the ts sidecar`.
 
-## tech
+## repo-specific rules
+
+### tech
 
 - one unprivileged docker lxc for all stacks, one stack per folder in `stacks/<service>/`. the agent has its own lxc.
-- every image is pinned to an exact version (or a commit sha for built images); updates only via renovate prs. no `latest`.
+- every image is pinned to an exact version (or a commit sha for built images); updates only via renovate prs (conventional titles via `:semanticCommits`). no `latest`.
 - runtime data (`config/`, `data/`, `conf/`, `work/`, `ts-state/`, `www/`) and `.env` live only on the server; `.env.example` shows the shape.
 - **this repo is public:** never commit ips, lan hostnames, tailnet names, router model, account names, versions of host software, or secrets. those go in `.env` on the server.
 
-## design
+### design
 
 - the site is static files only. no inline `<script>` or `onclick=""`: js goes in `.js` files, so the strict csp in `stacks/site/Caddyfile` stays without hashes.
 - docs explain the why (design decisions, problems fixed).
 
-## testing
+### testing
 
 - ci on every pr and on `main`: gitleaks secret scan over the full history, `docker compose config -q` for every stack, and shellcheck on the scripts in `deploy/`, `status/` and `hermes/`.
 - after a deploy: `journalctl -u homelab-deploy` clean, `docker ps` healthy, the site answers over https, dns resolves.
 - backups: test a restore under a new ct id every few months (see the readme).
 
-## deploy
+### deploy
 
 - **stacks are gitops.** change files here, open a pr, merge to `main`; the docker lxc deploys on its own (`deploy/`, timer every 5 min, `git merge --ff-only`, only changed stacks). merging to `main` is deploying.
 - **never edit files in the server checkout:** that breaks the ff-only deploy. the one writer there is `deploy/site-sync.sh`, into the gitignored `stacks/site/www/`.
@@ -45,7 +47,7 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 - **site stack:** always `docker compose up -d --force-recreate` (caddy shares the network namespace of the tailscale sidecar).
 - **docker package updates keep containers running** (`live-restore: true` in `docker/daemon.json`); only the daemon restarts.
 
-## layout on the server
+### layout on the server
 
 - docker lxc: repo checkout at `/opt/homelab`, `/opt/stacks` → `/opt/homelab/stacks`; site repo checkout at `/opt/site`, bot repo checkout at `/opt/lain`.
 - proxmox host: no checkout. `status/status-pve.sh` is installed by hand as `/usr/local/bin/homelab-status` (the agent key's forced command); reinstall it after changing the script.
