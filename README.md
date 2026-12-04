@@ -56,14 +56,14 @@ flowchart LR
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies; the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [hermes agent](hermes) | self-hosted ai agent with a local model on the main pc, chat through a private telegram bot | telegram (allowlisted user only) |
-| backups | nightly proxmox backup of both lxcs to the hdd | |
+| backups | daily (evening) proxmox backup of both lxcs to the hdd | |
 
 ## layout
 
 ```
 .github/workflows/      ci: secret scan, compose validation, shellcheck
 deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site and bot sync
-docker/daemon.json      docker daemon settings inside the lxc (log rotation)
+docker/daemon.json      docker daemon settings inside the lxc (log rotation, live-restore)
 docs/decisions.md       rejected ideas and open items
 hermes/                 ai agent lxc: setup notes and non-secret config examples
 proxmox/docker-lxc.conf lxc definition (unprivileged, nesting, igpu passthrough, hdd bind mount)
