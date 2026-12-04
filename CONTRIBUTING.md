@@ -4,7 +4,8 @@ this repo is the source of truth for my proxmox homelab. architecture, design de
 
 ## git and prs
 
-- work on a branch, open a pr, squash-merge it once ci is green (title = pr title), then delete the branch.
+- work on a branch, open a pr, squash-merge it once ci is green (title = pr title), then delete the branch once the deploy ran fine.
+- no force-push or history rewrite.
 - lasting decisions go into this file or `docs/` in the same pr that makes them.
 - before proposing an idea, check the rejected list in [docs/decisions.md](docs/decisions.md).
 
@@ -40,16 +41,14 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 - **stacks are gitops.** change files here, open a pr, merge to `main`; the docker lxc deploys on its own (`deploy/`, timer every 5 min, `git merge --ff-only`, only changed stacks). merging to `main` is deploying.
 - **never edit files in the server checkout:** that breaks the ff-only deploy. the one writer there is `deploy/site-sync.sh`, into the gitignored `stacks/site/www/`.
 - **site content** comes from a private repo, pulled by the `site-sync` timer. change the site repo, never `www/` by hand. the repo's name stays out of this public repo.
-- **bot code** (lain, a patched lavamusic) lives in a private repo with its own rules and ci, because the upstream license forbids publishing it. the `lain-sync` timer pulls it to `/opt/lain` and rebuilds the bot; only the stack is here.
+- **bot code** (lain, a patched lavamusic) lives in a private repo with its own rules and ci (why: readme). the `lain-sync` timer pulls it to `/opt/lain` and rebuilds the bot; only the stack is here.
 - **merged once ci is green:** changes that can't take anything down: docs, `.gitignore`, ci, read-only status scripts, small compose changes to non-critical stacks (homepage, uptime-kuma).
-- **merged by hand, at a planned time:** anything that can take down the server, dns or the network: the adguard stack (every redeploy is a short lan dns outage), the site stack (public site), jellyfin and adguard image bumps, network, firewall, tailscale, `deploy/`. no force-push or history rewrite.
-- branches are deleted once their pr is merged and the deploy ran fine.
+- **merged by hand, at a planned time:** anything that can take down the server, dns or the network: the adguard stack (every redeploy is a short lan dns outage), the site stack (public site), jellyfin and adguard image bumps, network, firewall, tailscale, `deploy/`.
 - **site stack:** always `docker compose up -d --force-recreate` (caddy shares the network namespace of the tailscale sidecar).
-- **docker package updates keep containers running** (`live-restore: true` in `docker/daemon.json`); only the daemon restarts.
 
 ### layout on the server
 
 - docker lxc: repo checkout at `/opt/homelab`, `/opt/stacks` → `/opt/homelab/stacks`; site repo checkout at `/opt/site`, bot repo checkout at `/opt/lain`.
 - proxmox host: no checkout. `status/status-pve.sh` is installed by hand as `/usr/local/bin/homelab-status` (the agent key's forced command); reinstall it after changing the script.
-- docker lxc also runs `heartbeat.timer` (unit files from `deploy/`): pings the external check every 5 min, url in `/etc/homelab-heartbeat.env`.
+- docker lxc also runs `heartbeat.timer` (unit files from `deploy/`): outside heartbeat, see the readme.
 - logs: `journalctl -u homelab-deploy`, `-u site-sync`, `-u lain-sync` and `-u heartbeat` (docker lxc), `journalctl -u hermes-gateway` (agent lxc).
