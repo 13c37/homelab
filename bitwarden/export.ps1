@@ -26,7 +26,7 @@ function Get-Plain([securestring]$s) { ConvertFrom-SecureString $s -AsPlainText 
 if ($Setup) {
   if (-not (Get-Command bw -ErrorAction SilentlyContinue)) { throw 'bw not found, install it first: winget install Bitwarden.CLI' }
   $s = [pscustomobject]@{
-    ClientId     = Read-Host 'api key client_id (web vault → settings → security → keys)' -AsSecureString
+    ClientId     = Read-Host 'api key client_id (web vault → account settings → security → keys → view api key)' -AsSecureString
     ClientSecret = Read-Host 'api key client_secret' -AsSecureString
     Master       = Read-Host 'master password' -AsSecureString
     Export       = Read-Host 'export password (needed to restore; keep it outside bitwarden)' -AsSecureString
