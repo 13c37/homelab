@@ -13,7 +13,7 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **an agent that can change the servers:** the local model only reads status, through forced-command ssh keys.
 - **`pct snapshot` for the docker lxc:** proxmox can't snapshot a ct with a host bind mount; a fresh `vzdump` before risky changes instead.
 - **guest access on the smb share** to please windows 11.
-- **rocm in lm studio:** vulkan is faster and has no warm-up. thinking mode for the agent: slower for little gain on a 12b model.
+- **rocm in lm studio, thinking mode for the agent:** both slower for little gain; benchmark and details in [hermes/README.md](../hermes/README.md).
 - **an explicit `dependencyDashboard` in `renovate.json`:** already on through `config:recommended`.
 
 ## open
