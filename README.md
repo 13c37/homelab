@@ -57,11 +57,13 @@ flowchart LR
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [hermes agent](hermes) | self-hosted ai agent with a local model on the main pc, chat through a private telegram bot | telegram (allowlisted user only) |
 | backups | daily (evening) proxmox backup of both lxcs to the hdd | |
+| [bitwarden export](bitwarden/export.ps1) | weekly password-protected export of my bitwarden vault, on the main pc and on the hdd | |
 
 ## layout
 
 ```
 .github/workflows/      ci: secret scan, compose validation, shellcheck
+bitwarden/export.ps1    weekly bitwarden vault export (runs on the main pc)
 deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site and bot sync
 docker/daemon.json      docker daemon settings inside the lxc (log rotation, live-restore)
 docs/decisions.md       rejected ideas and open items
@@ -86,6 +88,7 @@ runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the websit
 - **automatic os security updates in the docker lxc** (`unattended-upgrades`, debian security only). docker itself and the proxmox host are updated by hand, because those updates restart every container or need a reboot.
 - **media is read-only for jellyfin**; writes only go through the samba share.
 - **outside heartbeat:** uptime kuma and the daily report run on the server itself, so they go silent together with it. a timer in the docker lxc ([deploy/heartbeat.timer](deploy/heartbeat.timer)) pings an external check (healthchecks.io) every 5 minutes; when the pings stop (power, router, internet or the lxc down), the check alerts me. outbound only, no server of my own outside the house. the ping url lives only on the server (`/etc/homelab-heartbeat.env`).
+- **bitwarden stays in the cloud, backed up by an export** instead of self-hosting vaultwarden: a second server would not sync with the cloud vault, and it would live on a box without an off-site copy. a scheduled task on the main pc ([bitwarden/export.ps1](bitwarden/export.ps1)) exports the vault weekly as password-protected `encrypted_json` (restorable without the bitwarden account), keeps 12 on the pc and copies them to the hdd through the samba share. the api key, master password and export password are stored dpapi-encrypted for my windows user only. the daily report warns when the newest export on the hdd is older than 8 days.
 - **ai agent in its own lxc, model on the main pc:** the agent can run commands, so it is isolated from the docker services, and inference runs on a real gpu over the lan. details in [hermes/](hermes).
 
 ## problems i ran into
