@@ -11,6 +11,7 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **a vm per service, port forwarding on the router.**
 - **csp hashes for inline scripts:** the scripts moved to `.js` files instead, so the csp stays strict without hashes.
 - **an agent that can change the servers:** the local model only reads status, through forced-command ssh keys.
+- **internal https for lan services through caddy:** lan only, and no service needs it; certificate upkeep for nothing.
 - **`pct snapshot` for the docker lxc:** proxmox can't snapshot a ct with a host bind mount; a fresh `vzdump` before risky changes instead.
 - **guest access on the smb share** to please windows 11.
 - **rocm in lm studio, thinking mode for the agent:** both slower for little gain; benchmark and details in [hermes/README.md](../hermes/README.md).
@@ -18,9 +19,7 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **vaultwarden, as a replacement or a backup of bitwarden:** a second server doesn't sync with the cloud vault and would sit on a box without an off-site copy. a weekly encrypted export covers the backup instead (see the readme).
 
 ## open
-- [ ] internal https for lan services through caddy.
 - [ ] own domain for the site, then maybe a cloudflare tunnel instead of the funnel.
 - [ ] wake-on-lan from the agent so it can wake the main pc.
 - [ ] decide whether the agent stays as is or gets replaced by another tool.
 - [ ] more storage or a private photo cloud (bigger hdd, immich): considered, not decided.
-- [ ] unattended-upgrades in the agent lxc (os updates are by hand now).
