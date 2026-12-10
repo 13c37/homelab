@@ -47,7 +47,7 @@ thinking mode is left **off** for the agent: on a 12b model it multiplies respon
 - **telegram via outbound polling:** the gateway connects out to telegram, so nothing is exposed to the internet and it works behind ds-lite/cgnat, same as the website.
 - **access locked down:** the gateway denies every user that isn't on the allowlist (`TELEGRAM_ALLOWED_USERS`, numeric user id, not @username). bot token and allowlist live in `~/.hermes/.env` on the container, never in this repo.
 - **lm studio reachable from the agent only:** the windows firewall allows the api port only from the agent lxc (both have dhcp reservations on the router); lm studio's own broad allow rules are disabled.
-- **in the nightly proxmox backup:** agent memory, skills and config are restorable.
+- **in the daily (evening) proxmox backup:** agent memory, skills and config are restorable.
 
 ## setup (summary)
 
@@ -77,7 +77,7 @@ see [`config.example.yaml`](config.example.yaml) and [`.env.example`](.env.examp
 
 ## daily status report (read-only)
 
-every evening the agent posts a status report to telegram: containers and health, disks, ssd thin pool, last night's backups, auto-deploy state, pending os updates and open renovate prs.
+every evening the agent posts a status report to telegram: containers and health, disks, ssd thin pool, the latest backups, auto-deploy state, pending os updates and open renovate prs.
 
 - **no llm involved:** a cron job with `--no-agent` runs [`homelab-report.example.sh`](homelab-report.example.sh), so the report also arrives while the main pc is off and can't hallucinate an "all good".
 - **read-only by construction, not by prompt:** the agent's ssh key is accepted by the docker lxc and the proxmox host only with a forced command (`restrict,command="…"` in `authorized_keys`). whatever the model types, the hosts only ever run [`status/status-docker.sh`](../status/status-docker.sh) / [`status/status-pve.sh`](../status/status-pve.sh).
