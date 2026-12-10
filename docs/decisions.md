@@ -16,6 +16,7 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **guest access on the smb share** to please windows 11.
 - **rocm in lm studio, thinking mode for the agent:** both slower for little gain; benchmark and details in [hermes/README.md](../hermes/README.md).
 - **an explicit `dependencyDashboard` in `renovate.json`:** already on through `config:recommended`.
+- **automatic off-site copy of the bitwarden exports:** the cloud vault is already off-site; the exports cover losing it, and losing the house at the same time is unlikely. not worth a sync tool and another stored login on the pc. a copy dragged to cloud storage by hand now and then is enough (the files are encrypted).
 - **vaultwarden, as a replacement or a backup of bitwarden:** a second server doesn't sync with the cloud vault and would sit on a box without an off-site copy. a weekly encrypted export covers the backup instead (see the readme).
 
 ## open
