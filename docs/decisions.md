@@ -15,9 +15,9 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **guest access on the smb share** to please windows 11.
 - **rocm in lm studio, thinking mode for the agent:** both slower for little gain; benchmark and details in [hermes/README.md](../hermes/README.md).
 - **an explicit `dependencyDashboard` in `renovate.json`:** already on through `config:recommended`.
+- **vaultwarden, as a replacement or a backup of bitwarden:** a second server doesn't sync with the cloud vault and would sit on a box without an off-site copy. a weekly encrypted export covers the backup instead (see the readme).
 
 ## open
-- [ ] vaultwarden (password manager), reachable over tailscale only.
 - [ ] internal https for lan services through caddy.
 - [ ] own domain for the site, then maybe a cloudflare tunnel instead of the funnel.
 - [ ] wake-on-lan from the agent so it can wake the main pc.

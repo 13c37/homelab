@@ -18,5 +18,12 @@ if systemctl is-failed -q homelab-deploy.service; then
 else
   echo "✅ auto-deploy: $(git -C /opt/homelab log -1 --format='%h %s')"
 fi
+bw=/media/backups/bitwarden          # weekly export from the pc, see bitwarden/export.ps1
+last=$(find "$bw" -maxdepth 1 -name 'bitwarden-*.json' 2>/dev/null | sort | tail -1)
+if [ -n "$last" ] && [ -n "$(find "$last" -mtime -8)" ]; then
+  echo "✅ bitwarden export: $(basename "$last" .json | cut -d- -f2-)"
+else
+  echo "⚠️ bitwarden export: ${last:+last $(basename "$last" .json | cut -d- -f2-), }none in the last 8 days"
+fi
 n=$(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l)
 echo "📦 OS updates pending: $n"
