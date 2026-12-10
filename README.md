@@ -118,7 +118,7 @@ renovate pr → ci → review & merge → server pulls → docker compose up -d
 
 **secrets** (tailscale auth key, bot tokens, allowed hosts) live in each stack's `.env` on the server; `.env.example` shows the shape. new stack: `cp .env.example .env`, fill it in, `chmod 600 .env`, `docker compose up -d`.
 
-**updates:** renovate checks weekly and opens a pr per update, with patch updates grouped.
+**updates:** renovate checks weekly and opens a pr per update; patch updates of the non-critical images are grouped (adguard, jellyfin, tailscale and caddy stay single prs and are merged by hand).
 
 ## restore
 
