@@ -5,6 +5,7 @@ this repo is the source of truth for my proxmox homelab. architecture, design de
 ## git and prs
 
 - work on a branch, open a pr, squash-merge it once ci is green (title = pr title), then delete the branch once the deploy ran fine.
+- check before pushing, same as ci (`.github/workflows/check.yml`): `docker compose -f stacks/<stack>/compose.yaml config -q` for every changed stack and `shellcheck --severity=warning deploy/*.sh status/*.sh hermes/*.sh`; after the deploy, check the changed service is up.
 - no force-push or history rewrite.
 - lasting decisions go into this file or `docs/` in the same pr that makes them.
 - before proposing an idea, check the rejected list in [docs/decisions.md](docs/decisions.md).
