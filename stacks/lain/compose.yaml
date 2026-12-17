@@ -56,6 +56,7 @@ services:
       - SEARXNG_URL=http://searxng:8080   # web search for the chat, internal network only
     volumes:
       - ./data/lavamusic-pgdata:/app/lavamusic-pgdata    # bot database (not committed)
+      - ./data/lain:/app/lain-config    # prompt.txt: lain's chat persona, edited on the server (not committed)
     depends_on:
       lavalink:
         condition: service_healthy
