@@ -1,0 +1,19 @@
+# private search for the bot's chat (web_search tool). only the bot can reach it:
+# internal docker network, no host port, so no rate limiter or valkey.
+use_default_settings: true
+
+general:
+  instance_name: "lain-search"
+
+search:
+  safe_search: 0
+  formats:
+    - html
+    - json
+
+server:
+  # overwritten by SEARXNG_SECRET from .env
+  secret_key: "set-in-env"
+  limiter: false
+  public_instance: false
+  image_proxy: false
