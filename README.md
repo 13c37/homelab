@@ -53,7 +53,7 @@ flowchart LR
 | [uptime kuma](stacks/uptime-kuma) | uptime monitoring of every service, including the public site | `:3001`, lan + tailscale |
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
 | [site](stacks/site) | static website served by caddy, public through tailscale funnel | internet (https) |
-| [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and a local-llm chat with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 500 gb cap); the bot's code is in a private repo | discord only, no host ports |
+| [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and a local-llm chat with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 100 gb cap); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [hermes agent](hermes) | self-hosted ai agent with a local model on the main pc, chat through a private telegram bot | telegram (allowlisted user only) |
 | backups | daily (evening) proxmox backup of both lxcs to the hdd | |

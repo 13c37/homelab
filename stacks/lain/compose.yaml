@@ -56,7 +56,7 @@ services:
       - SEARXNG_URL=http://searxng:8080   # web search for the chat, internal network only
       - CHART_URL=http://quickchart:3400   # chart images for the chat, internal network only
       - ARCHIVE_DIR=/archive   # attachment archive of the server's channels
-      - ARCHIVE_MAX_GB=500     # hdd only (797 gb free at setup); oldest files go first above this
+      - ARCHIVE_MAX_GB=100     # oldest files go first above this
     volumes:
       - ./data/lavamusic-pgdata:/app/lavamusic-pgdata    # bot database (not committed)
       - ./data/lain:/app/lain-config    # prompt.txt: lain's chat persona, edited on the server (not committed)
