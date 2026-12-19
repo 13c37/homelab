@@ -18,6 +18,23 @@ if systemctl is-failed -q homelab-deploy.service; then
 else
   echo "✅ auto-deploy: $(git -C /opt/homelab log -1 --format='%h %s')"
 fi
+if systemctl is-failed -q lain-sync.service; then
+  echo "⚠️ lain auto-deploy: FAILED (journalctl -u lain-sync)"
+else
+  echo "✅ lain auto-deploy: $(git -C /opt/lain log -1 --format='%h %s')"
+fi
+failed=$(systemctl --failed --no-legend --plain | awk '{printf "%s%s", s, $1; s=" "}')
+if [ -n "$failed" ]; then
+  echo "⚠️ failed units: $failed"
+else
+  echo "✅ failed units: none"
+fi
+db=/opt/homelab/stacks/lain/data/lavamusic-pgdata   # files only: never open the pglite db from a second process
+if [ -f "$db/PG_VERSION" ]; then
+  echo "✅ lain db: $(du -sh "$db" | cut -f1)"
+else
+  echo "⚠️ lain db: missing ($db)"
+fi
 bw=/media/backups/bitwarden          # weekly export from the pc, see bitwarden/export.ps1
 last=$(find "$bw" -maxdepth 1 -name 'bitwarden-*.json' 2>/dev/null | sort | tail -1)
 if [ -n "$last" ] && [ -n "$(find "$last" -mtime -8)" ]; then

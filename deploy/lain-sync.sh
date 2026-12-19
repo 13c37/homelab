@@ -19,3 +19,6 @@ cd "$STACK"
 docker compose up -d --build lavamusic     # unchanged layers come from the cache, no restart then
 echo "built lain at $NEW"
 echo "$NEW" > "$STATE"
+# each rebuild leaves build cache and an untagged old image behind; keep the disk from filling up
+docker builder prune -f --max-used-space 3gb >/dev/null || echo "build cache prune failed"
+docker image prune -f >/dev/null || echo "image prune failed"

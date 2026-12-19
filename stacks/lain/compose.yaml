@@ -2,7 +2,7 @@ services:
   # audio node (lavalink v4), only reachable on the internal docker network
   lavalink:
     container_name: lavamusic-lavalink
-    image: ghcr.io/lavalink-devs/lavalink:4.2.2
+    image: ghcr.io/lavalink-devs/lavalink:4.3.0
     restart: unless-stopped
     environment:
       - _JAVA_OPTIONS=-Xmx1G
@@ -53,13 +53,49 @@ services:
     environment:
       - 'NODES=[{"id":"local","host":"lavalink","port":2333,"authorization":"${LAVALINK_PASSWORD}","retryAmount":5,"retryDelay":60000,"secure":false}]'
       - DATABASE_URL=file:./lavamusic-pgdata
+      - SEARXNG_URL=http://searxng:8080   # web search for the chat, internal network only
+      - CHART_URL=http://quickchart:3400   # chart images for the chat, internal network only
+      - ARCHIVE_DIR=/archive   # attachment archive of the server's channels
+      - ARCHIVE_MAX_GB=100     # oldest files go first above this
     volumes:
       - ./data/lavamusic-pgdata:/app/lavamusic-pgdata    # bot database (not committed)
+      - ./data/lain:/app/lain-config    # prompt.txt: lain's chat persona, edited on the server (not committed)
+      - /media/lain-archive:/archive    # attachment archive on the hdd (ct 100 mp0), not the small rootfs
     depends_on:
       lavalink:
         condition: service_healthy
     networks:
       - lavalink
+
+  # private metasearch for the bot's web_search tool. internal network, no host port;
+  # it only queries search engines on the bot's behalf. settings: searxng/settings.yml.
+  searxng:
+    container_name: searxng
+    image: searxng/searxng:2026.12.16-8394d4f5b
+    restart: unless-stopped
+    environment:
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-}   # from .env (never committed)
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    networks:
+      - lavalink
+
+  # renders chart.js configs to png for the bot's chart tool (typpo/quickchart). internal network,
+  # no host port; telemetry to quickchart.io is off.
+  quickchart:
+    container_name: quickchart
+    image: ianw/quickchart:v1.8.1@sha256:12e2d442e2db9974f2b310b72fadd4f6d595d0a0bf5480c3d50ef5cb5967ee56
+    restart: unless-stopped
+    environment:
+      - DISABLE_TELEMETRY=1
+    networks:
+      - lavalink
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3400/healthcheck').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
 networks:
   lavalink:

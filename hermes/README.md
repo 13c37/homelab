@@ -15,7 +15,7 @@ flowchart LR
   gw <-->|outbound polling, https| tgapi
   gw -->|openai-compatible api<br>lan only, :1234| lms
   subgraph pc[main pc · windows]
-    lms[lm studio server<br>gemma 4 12b qat on gpu]
+    lms[lm studio server<br>gemma 4 12b heretic qat on gpu]
   end
 ```
 
@@ -23,7 +23,7 @@ flowchart LR
 |---|---|---|
 | hermes agent + gateway | dedicated lxc (debian 13) | agent runtime, memory, skills, telegram connector |
 | lm studio | my main pc | serves the model through its openai-compatible endpoint |
-| model | gemma 4 12b, qat (quantization-aware trained 4-bit) | fits fully in 16 gb vram with room for context |
+| model | gemma 4 12b heretic, qat (quantization-aware trained 4-bit, uncensored) | fits fully in 16 gb vram at 64k context; shared with the lain discord bot, so lm studio never swaps models. choice and numbers: lain repo `docs/chat.md` |
 | telegram bot | telegram | chat interface from anywhere, no port forwarding |
 
 ## runtime benchmark (lm studio)
