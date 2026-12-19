@@ -1,0 +1,18 @@
+# downloads the songs on my lists from youtube music into the music library (see musicdl.py).
+# drop a list (csv export, spotify YourLibrary.json or "artist - title" lines) into music/lists on
+# the samba share; each list becomes a playlist <name>.m3u8 that jellyfin shows. no spotify api,
+# no account, no open ports.
+services:
+  musicdl:
+    build: .
+    image: musicdl:local
+    pull_policy: build
+    container_name: musicdl
+    user: "1000:1000"   # owner of the media folder
+    environment:
+      - HOME=/tmp
+      - LIMIT=${LIMIT:-500}                   # songs per list, from the top
+      - INTERVAL_HOURS=${INTERVAL_HOURS:-24}
+    volumes:
+      - /media/music:/music
+    restart: unless-stopped
