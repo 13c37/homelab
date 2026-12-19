@@ -53,6 +53,7 @@ flowchart LR
 | [uptime kuma](stacks/uptime-kuma) | uptime monitoring of every service, including the public site | `:3001`, lan + tailscale |
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
 | [site](stacks/site) | static website served by caddy, public through tailscale funnel | internet (https) |
+| [musicdl](stacks/musicdl) | downloads the songs on my lists (csv export, spotify account data or `artist - title` lines on the share) from youtube music into the jellyfin library, one playlist per list | no host ports, outbound only |
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and a local-llm chat with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 100 gb cap); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [hermes agent](hermes) | self-hosted ai agent with a local model on the main pc, chat through a private telegram bot | telegram (allowlisted user only) |
@@ -89,6 +90,7 @@ runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the websit
 - **media is read-only for jellyfin**; writes only go through the samba share.
 - **outside heartbeat:** uptime kuma and the daily report run on the server itself, so they go silent together with it. a timer in the docker lxc ([deploy/heartbeat.timer](deploy/heartbeat.timer)) pings an external check (healthchecks.io) every 5 minutes; when the pings stop (power, router, internet or the lxc down), the check alerts me. outbound only, no server of my own outside the house. the ping url lives only on the server (`/etc/homelab-heartbeat.env`).
 - **bitwarden stays in the cloud, backed up by an export** instead of self-hosting vaultwarden: a second server would not sync with the cloud vault, and it would live on a box without an off-site copy. a scheduled task on the main pc ([bitwarden/export.ps1](bitwarden/export.ps1)) exports the vault weekly as password-protected `encrypted_json` (restorable without the bitwarden account), keeps 12 on the pc and copies them to the hdd through the samba share. the api key, master password and export password are stored dpapi-encrypted for my windows user only. the daily report warns when the newest export on the hdd is older than 8 days.
+- **own music library instead of spotify:** since february 2026 the spotify api reads playlists and liked songs only with your own developer app, which needs premium. so nothing reads from spotify: a small container ([stacks/musicdl](stacks/musicdl)) takes lists i drop on the share, finds each song on youtube music (yt-dlp, ytmusicapi), saves it as opus and writes an `.m3u8` per list for jellyfin. first 500 songs per list; songs that leave a list stay on disk, trimming is by hand.
 - **ai agent in its own lxc, model on the main pc:** the agent can run commands, so it is isolated from the docker services, and inference runs on a real gpu over the lan. details in [hermes/](hermes).
 
 ## problems i ran into
