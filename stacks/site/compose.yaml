@@ -13,6 +13,9 @@ services:
     volumes:
       - ./ts-state:/var/lib/tailscale
       - ./serve.json:/config/serve.json:ro
+    networks:
+      default:
+        aliases: [site] # caddy has no network of its own here, the tunnel reaches it as site:8080
     restart: unless-stopped
   site:
     image: caddy:2.11.9-alpine
@@ -20,4 +23,18 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./www:/srv:ro
+    restart: unless-stopped
+  # cloudflare tunnel for the own domain; the hostname routes live in the cloudflare dashboard
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN} # from .env (never committed), see .env.example
+      - TUNNEL_METRICS=127.0.0.1:2000
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     restart: unless-stopped
