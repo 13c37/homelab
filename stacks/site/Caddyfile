@@ -1,3 +1,8 @@
+# https ends at the tunnel, so caddy only speaks plain http here
+http://www.13c37.dev:8080 {
+    redir https://13c37.dev{uri} permanent
+}
+
 :8080 {
     root * /srv
     file_server
