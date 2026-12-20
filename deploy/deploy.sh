@@ -26,7 +26,7 @@ for s in $(git diff --name-only "$LAST" "$NEW" -- stacks/ | cut -d/ -f2 | sort -
   [ -f "stacks/$s/compose.yaml" ] || continue
   echo "deploying $s ($LAST -> $NEW)"
   extra=""
-  [ "$s" = site ] && extra="--force-recreate"   # Caddy shares the sidecar's network namespace
+  [ "$s" = site ] && extra="--force-recreate"   # a changed Caddyfile alone would not restart caddy
   if ! (cd "stacks/$s" && docker compose pull -q && docker compose up -d --remove-orphans $extra); then
     echo "FAILED: $s" >&2; fail=1
   fi

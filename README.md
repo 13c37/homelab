@@ -11,7 +11,7 @@ my home server: a repurposed office desktop running proxmox. it does dns filteri
 
 ```mermaid
 flowchart LR
-  internet((internet)) -->|https| funnel[tailscale funnel]
+  internet((internet)) -->|https| cf[cloudflare<br>13c37.dev]
   phone[phone / laptop<br>on tailscale] --> ts[tailscale]
   lan[lan clients] -->|dns :53| adg
   lan -->|smb| smb
@@ -31,12 +31,12 @@ flowchart LR
       smb[samba share 'media']
       lain[lain<br>discord music bot]
       subgraph site[site stack]
-        sts[tailscale sidecar] --> caddy[caddy]
+        cfd[cloudflared] --> caddy[caddy]
       end
     end
   end
 
-  funnel --> sts
+  cf <-->|outbound tunnel| cfd
   adg -->|dns-over-https| doh[(quad9 / cloudflare)]
   hdd[(hdd)] --- jf
   hdd --- smb
@@ -52,7 +52,7 @@ flowchart LR
 | [jellyfin](stacks/jellyfin) | media server with quick sync hardware transcoding | lan + tailscale |
 | [uptime kuma](stacks/uptime-kuma) | uptime monitoring of every service, including the public site | `:3001`, lan + tailscale |
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
-| [site](stacks/site) | static website served by caddy, public through tailscale funnel | internet (https) |
+| [site](stacks/site) | static website served by caddy, public on [13c37.dev](https://13c37.dev) through a cloudflare tunnel | internet (https) |
 | [musicdl](stacks/musicdl) | downloads the songs on my lists (csv export, spotify account data or `artist - title` lines on the share) from youtube music into the jellyfin library, one playlist per list | no host ports, outbound only |
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and a local-llm chat with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 100 gb cap); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
@@ -75,14 +75,14 @@ stacks/<service>/       one docker compose stack per service
 status/                 read-only status scripts for the agent's daily report
 ```
 
-runtime data (`config/`, `data/`, `ts-state/`, …), `.env` files and the website content are not in this repo.
+runtime data (`config/`, `data/`, …), `.env` files and the website content are not in this repo.
 
 ## design decisions
 
 - **one unprivileged lxc with docker** instead of a vm per service: far less ram overhead on a 2-core cpu. `nesting=1` and `keyctl=1` make docker work inside the container.
 - **igpu passthrough into the lxc** (`dev0: /dev/dri/renderD128`) plus `group_add: 992` in the jellyfin stack, so transcoding runs on quick sync instead of maxing out the cpu.
 - **host networking** only for adguard (dns on port 53 for the whole lan) and jellyfin (client auto-discovery); everything else uses port mappings.
-- **public website without port forwarding:** a tailscale container in userspace mode publishes the site through tailscale funnel with automatic https. the home ip stays hidden and it works behind cgnat.
+- **public website without port forwarding:** a cloudflared container connects out to cloudflare, which terminates https for 13c37.dev and passes requests to caddy. the home ip stays hidden and it works behind cgnat. the trade-off: cloudflare sees the traffic, fine for a public static page. it replaced tailscale funnel, which can't use an own domain.
 - **pinned image versions, updated through renovate prs** instead of `latest`: every update is reviewed with its changelog and can be rolled back by reverting one commit.
 - **bounded docker logs** ([docker/daemon.json](docker/daemon.json)): the default log driver grows without limit and would eventually fill the 30 gb container disk. `local` driver, 3 × 10 mb per container.
 - **`live-restore`** in the same file: a docker update restarts only the daemon, not the containers, so dns and the site stay up.
@@ -101,8 +101,8 @@ fix: pinned the lxc's dns to quad9 with `pct set <id> --nameserver …` and rest
 **windows 11 refused the smb share** ("organization's security policies block unauthenticated guest access"). windows 11 blocks guest smb logons, and a wrong username was silently mapped to guest (`map to guest = Bad User`).
 fix: a real samba password for the share user, `map to guest = never`, credentials in windows credential manager. no windows security setting was weakened.
 
-**website unreachable after renaming the node.** caddy uses `network_mode: service:site-ts`, so recreating only the tailscale container left caddy attached to the old network namespace.
-fix: always recreate the whole stack (`docker compose up -d --force-recreate`); the deploy script does this for the site.
+**website unreachable after renaming the node** (when the site still ran through tailscale funnel). caddy used `network_mode: service:site-ts`, so recreating only the tailscale container left caddy attached to the old network namespace.
+fix: always recreate containers that share a network namespace together. the cloudflare setup uses a normal docker network instead.
 
 ## deployment (gitops)
 
@@ -121,9 +121,9 @@ renovate pr → ci → review & merge → server pulls → docker compose up -d
 
 **bot code** (lain, a patched lavamusic) is private too, because the upstream license forbids publishing modified versions. a third timer (`lain-sync`, every 5 minutes) pulls it to `/opt/lain` with a read-only deploy key and rebuilds the bot when it changed; the stack itself stays here. logs: `journalctl -u lain-sync`.
 
-**secrets** (tailscale auth key, bot tokens, allowed hosts) live in each stack's `.env` on the server; `.env.example` shows the shape. new stack: `cp .env.example .env`, fill it in, `chmod 600 .env`, `docker compose up -d`.
+**secrets** (tunnel token, bot tokens, allowed hosts) live in each stack's `.env` on the server; `.env.example` shows the shape. new stack: `cp .env.example .env`, fill it in, `chmod 600 .env`, `docker compose up -d`.
 
-**updates:** renovate checks weekly and opens a pr per update; patch updates of the non-critical images are grouped (adguard, jellyfin, tailscale and caddy stay single prs and are merged by hand).
+**updates:** renovate checks weekly and opens a pr per update; patch updates of the non-critical images are grouped (adguard, jellyfin, cloudflared and caddy stay single prs and are merged by hand).
 
 ## restore
 

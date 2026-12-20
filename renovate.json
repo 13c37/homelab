@@ -8,7 +8,7 @@
     {
       "matchManagers": ["docker-compose"],
       "matchUpdateTypes": ["patch"],
-      "matchPackageNames": ["!adguard/adguardhome", "!jellyfin/jellyfin", "!tailscale/tailscale", "!caddy"],
+      "matchPackageNames": ["!adguard/adguardhome", "!jellyfin/jellyfin", "!cloudflare/cloudflared", "!caddy"],
       "groupName": "container patch updates"
     },
     {
