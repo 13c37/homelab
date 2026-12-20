@@ -19,10 +19,10 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **automatic off-site copy of the bitwarden exports:** the cloud vault is already off-site; the exports cover losing it, and losing the house at the same time is unlikely. not worth a sync tool and another stored login on the pc. a copy dragged to cloud storage by hand now and then is enough (the files are encrypted).
 - **vaultwarden, as a replacement or a backup of bitwarden:** a second server doesn't sync with the cloud vault and would sit on a box without an off-site copy. a weekly encrypted export covers the backup instead (see the readme).
 - **spotdl synced from spotify (liked songs or playlists):** needs the spotify web api with user login since february 2026, so a premium developer app; i don't have premium. a rolling liked-songs window is impossible without it.
+- **tailscale funnel for the website:** worked, but only on a `.ts.net` name. replaced by a cloudflare tunnel when the site got its own domain.
 
 ## open
-- [ ] own domain for the site, then maybe a cloudflare tunnel instead of the funnel.
 - [ ] wake-on-lan from the agent so it can wake the main pc.
 - [ ] decide whether the agent stays as is or gets replaced by another tool.
-- [ ] remote access to jellyfin from the phone without tailscale on it (likely tailscale funnel).
+- [ ] remote access to jellyfin from the phone without tailscale on it (likely the cloudflare tunnel).
 - [ ] more storage or a private photo cloud (bigger hdd, immich): considered, not decided.

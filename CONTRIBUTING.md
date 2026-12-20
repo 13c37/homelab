@@ -23,7 +23,7 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 
 - one unprivileged docker lxc for all stacks, one stack per folder in `stacks/<service>/`. the agent has its own lxc.
 - every image is pinned to an exact version (or a commit sha for built images); updates only via renovate prs (conventional titles via `:semanticCommits`). no `latest`.
-- runtime data (`config/`, `data/`, `conf/`, `work/`, `ts-state/`, `www/`) and `.env` live only on the server; `.env.example` shows the shape.
+- runtime data (`config/`, `data/`, `conf/`, `work/`, `www/`) and `.env` live only on the server; `.env.example` shows the shape.
 - **this repo is public:** never commit ips, lan hostnames, tailnet names, router model, account names, versions of host software, or secrets. those go in `.env` on the server.
 
 ### design
@@ -44,8 +44,8 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 - **site content** comes from a private repo, pulled by the `site-sync` timer. change the site repo, never `www/` by hand. the repo's name stays out of this public repo.
 - **bot code** (lain, a patched lavamusic) lives in a private repo with its own rules and ci (why: readme). the `lain-sync` timer pulls it to `/opt/lain` and rebuilds the bot; only the stack is here.
 - **merged once ci is green:** changes that can't take anything down: docs, `.gitignore`, ci, read-only status scripts, small compose changes to non-critical stacks (homepage, uptime-kuma).
-- **merged by hand, at a planned time:** anything that can take down the server, dns or the network: the adguard stack (every redeploy is a short lan dns outage), the site stack (public site), jellyfin and adguard image bumps, network, firewall, tailscale, `deploy/`.
-- **site stack:** always `docker compose up -d --force-recreate` (caddy shares the network namespace of the tailscale sidecar).
+- **merged by hand, at a planned time:** anything that can take down the server, dns or the network: the adguard stack (every redeploy is a short lan dns outage), the site stack (public site), jellyfin and adguard image bumps, network, firewall, tailscale, the cloudflare tunnel, `deploy/`.
+- **site stack:** always `docker compose up -d --force-recreate` (compose does not notice a changed `Caddyfile`). hostname routes are set in the cloudflare dashboard, not here.
 
 ### layout on the server
 
