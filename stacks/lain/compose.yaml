@@ -71,7 +71,7 @@ services:
   # it only queries search engines on the bot's behalf. settings: searxng/settings.yml.
   searxng:
     container_name: searxng
-    image: searxng/searxng:2026.12.16-8394d4f5b
+    image: searxng/searxng:2026.12.20-a2522c85b
     restart: unless-stopped
     environment:
       - SEARXNG_SECRET=${SEARXNG_SECRET:-}   # from .env (never committed)
