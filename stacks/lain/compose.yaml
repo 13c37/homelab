@@ -75,6 +75,7 @@ services:
     restart: unless-stopped
     environment:
       - SEARXNG_SECRET=${SEARXNG_SECRET:-}   # from .env (never committed)
+      - SEARXNG_CONTACT_URL=https://github.com/13c37/homelab   # wikipedia, wikidata and openstreetmap need a contact
     volumes:
       - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
     networks:
