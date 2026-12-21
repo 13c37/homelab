@@ -4,8 +4,6 @@ use_default_settings: true
 
 general:
   instance_name: "lain-search"
-  # wikipedia, wikidata and openstreetmap only load with a contact in the user agent
-  contact_url: "https://github.com/13c37/homelab"
 
 search:
   safe_search: 0
