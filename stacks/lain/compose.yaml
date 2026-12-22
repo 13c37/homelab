@@ -66,6 +66,14 @@ services:
         condition: service_healthy
     networks:
       - lavalink
+    # the bot touches this file every 15 s; a blocked event loop stops that. docker only marks the
+    # container unhealthy (it shows in the daily report), it doesn't restart it.
+    healthcheck:
+      test: ["CMD-SHELL", "[ $$(( $$(date +%s) - $$(stat -c %Y /dev/shm/lain-alive) )) -lt 60 ]"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
 
   # private metasearch for the bot's web_search tool. internal network, no host port;
   # it only queries search engines on the bot's behalf. settings: searxng/settings.yml.
