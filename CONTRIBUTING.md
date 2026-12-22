@@ -35,7 +35,7 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 
 - ci on every pr and on `main`: gitleaks secret scan over the full history, `docker compose config -q` for every stack, and shellcheck on the scripts in `deploy/`, `status/` and `hermes/`.
 - after a deploy: `journalctl -u homelab-deploy` clean, `docker ps` healthy, the site answers over https, dns resolves.
-- backups: test a restore under a new ct id every few months (see the readme).
+- backups: test a restore under a new ct id every few months, always without network and media mount (steps in the readme).
 
 ### deploy
 
