@@ -46,7 +46,7 @@ thinking mode is left **off** for the agent: on a 12b model it multiplies respon
 - **qat 4-bit weights** instead of a regular post-training quant: near full-precision quality at ~¼ of the memory.
 - **telegram via outbound polling:** the gateway connects out to telegram, so nothing is exposed to the internet and it works behind ds-lite/cgnat, same as the website.
 - **access locked down:** the gateway denies every user that isn't on the allowlist (`TELEGRAM_ALLOWED_USERS`, numeric user id, not @username). bot token and allowlist live in `~/.hermes/.env` on the container, never in this repo.
-- **lm studio reachable from the agent only:** the windows firewall allows the api port only from the agent lxc (both have dhcp reservations on the router); lm studio's own broad allow rules are disabled.
+- **lm studio reachable from the two lxcs only:** the windows firewall allows the api port only from the agent lxc and the docker lxc (the discord bot's fallback model), all on fixed addresses; lm studio's own broad allow rules are disabled.
 - **in the daily (evening) proxmox backup:** agent memory, skills and config are restorable.
 
 ## setup (summary)

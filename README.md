@@ -54,7 +54,7 @@ flowchart LR
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
 | [site](stacks/site) | static website served by caddy, public on [13c37.dev](https://13c37.dev) through a cloudflare tunnel | internet (https) |
 | [musicdl](stacks/musicdl) | downloads the songs on my lists (csv export, spotify account data or `artist - title` lines on the share) from youtube music into the jellyfin library, one playlist per list | no host ports, outbound only |
-| [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and a local-llm chat with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
+| [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, the local model on the main pc as fallback) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [hermes agent](hermes) | self-hosted ai agent with a local model on the main pc, chat through a private telegram bot | telegram (allowlisted user only) |
 | backups | daily (evening) proxmox backup of both lxcs to the hdd | |
@@ -135,7 +135,18 @@ pct restore <new-id> <backup-storage>:backup/vzdump-lxc-<id>-<date>.tar.zst --st
 pct start <new-id>
 ```
 
-restoring under a new id tests a backup without touching the running container (`pct destroy <new-id>` afterwards). i repeat this every few months.
+**testing a backup** also goes under a new id, but the copy brings its original's ip, mounts, tokens and timers along. started as it is, it would fight the running container for its address, start a second bot and tunnel, and write to the same media folder. so it gets no network and no media before its first start:
+
+```bash
+pct restore <new-id> <backup-storage>:backup/vzdump-lxc-<id>-<date>.tar.zst --storage <storage>
+pct config <new-id>                                   # net0 = network, mp0 = media bind mount (docker lxc only)
+pct set <new-id> --onboot 0 --delete net0,mp0         # without mp0 for a container that has none
+pct start <new-id>
+pct exec <new-id> -- ls /opt /root                    # look around: files there, services start
+pct stop <new-id> && pct destroy <new-id>
+```
+
+`<storage>` needs room for the container's full contents and has to allow containers (`pvesm status --content rootdir`; for a directory storage that only holds backups, `pvesm set <storage> --content backup,rootdir`). not the ssd pool if the copy doesn't clearly fit: the running containers write to the same pool, and they break when it's full. i repeat this every few months.
 
 **accepted risk:** no off-site copy. the backups live on the same machine, so a dead hdd, theft or fire loses them together with the original.
 
