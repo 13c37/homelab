@@ -114,7 +114,7 @@ renovate pr → ci → review & merge → server pulls → docker compose up -d
 
 - nothing merges automatically, so review stays the gate: merging is deploying.
 - `git merge --ff-only`: if a file was edited by hand on the server, the deploy stops instead of overwriting it.
-- a failed stack is retried on the next run. logs: `journalctl -u homelab-deploy`.
+- a failed stack is retried on the next run, the others aren't deployed again. a changed config file recreates only the service that mounts it (new mounts: add them in `deploy.sh`). deploy and `lain-sync` share a lock, so they never run compose at the same time. logs: `journalctl -u homelab-deploy`.
 - polling instead of a webhook, because the server accepts no inbound connections.
 
 **website content** lives in a private repo, so this one stays config only. a second timer (`site-sync`, every 5 minutes) pulls it with a read-only deploy key and copies an allowlist of web files (html, css, js, images, fonts) from the commit into `stacks/site/www/`. files are replaced one by one (temp file, then rename), so caddy's bind mount keeps working and the site never restarts. a commit without `index.html` is refused, and a broken sync never holds back stack deploys. logs: `journalctl -u site-sync`.
