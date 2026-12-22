@@ -57,9 +57,9 @@ def read_list(path):
         for row in csv.DictReader(text.splitlines()):
             songs.append((pick(row, "artist"), pick(row, "track name", "title", "track", "name"),
                           pick(row, "album")))
-    else:  # one "artist - title" per line, # starts a comment
+    else:  # one "artist - title" per line, # comments at the line start or after two spaces (failed.txt)
         for line in text.splitlines():
-            line = line.split("#", 1)[0].strip()
+            line = re.split(r"^#|\s{2,}#", line.strip(), maxsplit=1)[0]
             if " - " in line:
                 artist, title = line.split(" - ", 1)
                 songs.append((artist.strip(), title.strip(), ""))
@@ -104,15 +104,27 @@ def download(hit, artist, title, album):
     return str(rel).replace(os.sep, "/")
 
 
+def save(path, text):
+    """write to a temp file and rename it, so a crash never leaves half a file."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
 def run(yt):
     STATE.mkdir(exist_ok=True)
     LISTS.mkdir(exist_ok=True)
-    done = json.loads(DONE.read_text()) if DONE.exists() else {}
+    done = json.loads(DONE.read_text(encoding="utf-8")) if DONE.exists() else {}
     failed = []
     for path in sorted(LISTS.iterdir()):
         if path.suffix not in (".csv", ".json", ".txt"):
             continue
-        songs = read_list(path)
+        try:
+            songs = read_list(path)
+        except Exception as e:  # one bad list must not stop the others
+            failed.append(f"# {path.name}: {e}")
+            log(f"can't read {path.name}: {e}")
+            continue
         log(f"{path.name}: {len(songs)} songs")
         entries = []
         for artist, title, album in songs:
@@ -123,7 +135,7 @@ def run(yt):
                     if not hit:
                         raise LookupError("no match")
                     done[key] = download(hit, artist, title, album)
-                    DONE.write_text(json.dumps(done, indent=1, ensure_ascii=False))
+                    save(DONE, json.dumps(done, indent=1, ensure_ascii=False))
                     log(f"got {artist} - {title}")
                     time.sleep(PAUSE)
                 except Exception as e:  # one bad song must not stop the run
