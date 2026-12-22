@@ -1,5 +1,7 @@
 # secrets
 .env
+.env.*
+!.env.example
 *.key
 *.pem
 # runtime state / data (never commit)
