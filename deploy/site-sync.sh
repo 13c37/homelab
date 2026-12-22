@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pull the private site repo and copy its web files into the site stack's www/.
-# Runs every 5 minutes via site-sync.timer. Logs: journalctl -u site-sync
+# Runs every minute via site-sync.timer. Logs: journalctl -u site-sync
 # The checkout and its remote (read-only deploy key) exist only on the server.
 # Caddy serves www/ live from a bind mount, so no container restart is needed;
 # files are replaced in place (never the directory itself, that would detach the mount).
