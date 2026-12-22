@@ -6,8 +6,9 @@ DUMP=/mnt/hdd/backups/dump
 SIZE='function f(b,  v,u,s){ v=b/1073741824; u="GB"; if(v>=1000){v/=1024; u="TB"}
   s=sprintf(v>=100?"%.0f":(v>=10?"%.1f":"%.2f"), v); sub(/\./, ",", s); return s " " u }'
 pct list | awk 'NR>1 { printf "%s CT %s %s: %s\n", ($2=="running"?"✅":"⚠️"), $1, $NF, $2 }'
+# only the archive counts: a failed run leaves a .log with the same name behind
 for id in $(pct list | awk 'NR>1 {print $1}'); do
-  if [ -n "$(find "$DUMP" -name "vzdump-lxc-$id-*" -mtime -1 2>/dev/null | head -n1)" ]; then
+  if [ -n "$(find "$DUMP" -name "vzdump-lxc-$id-*.tar.zst" -mtime -1 2>/dev/null | head -n1)" ]; then
     echo "✅ backup CT $id: within 24 h"
   else
     echo "⚠️ backup CT $id: none in the last 24 h"
