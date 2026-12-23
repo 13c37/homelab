@@ -54,6 +54,7 @@ flowchart LR
 |---|---|---|
 | [adguard home](stacks/adguard) | network-wide ad, tracker and malware blocking; upstreams quad9 and cloudflare over dns-over-https | lan dns (`:53`), web ui lan only |
 | [jellyfin](stacks/jellyfin) | media server with quick sync hardware transcoding | lan + tailscale |
+| [immich](stacks/immich) | private photo cloud with phone upload; the photos are not in the proxmox backup, so never the only copy | `:2283`, lan + tailscale |
 | [uptime kuma](stacks/uptime-kuma) | uptime monitoring of every service, including the public site | `:3001`, lan + tailscale |
 | [beszel](stacks/beszel) | history of cpu, ram, disk and network, per container too; shows why something is slow or down | `:8090`, lan + tailscale |
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
