@@ -63,7 +63,7 @@ flowchart LR
 | [media](stacks/media) | movie and tv library: seerr to browse and request titles (also from the phone), prowlarr, radarr, sonarr and qbittorrent (qbittorrent only through a vpn container), played by jellyfin | `:5055`, `:9696`, `:7878`, `:8989`, `:8080`, lan + tailscale |
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, the local model on the main pc as fallback) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
-| [daily report](status/homelab-report.sh) | every evening: containers, disks, backups, deploys and pending updates | telegram message, outbound only |
+| [daily report](status/homelab-report.sh) | every evening: problems first, then disks, backups and pending updates, the rest folded | telegram message, outbound only |
 | backups | daily (evening) proxmox backup of both lxcs to the hdd; the newest of each is [copied to the main pc](backup/pull.ps1) every week, with the immich photos | |
 | [bitwarden export](bitwarden/export.ps1) | weekly password-protected export of my bitwarden vault, on the main pc and on the hdd | |
 
