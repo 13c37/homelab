@@ -15,6 +15,11 @@
       "description": "searxng tags are date-sha (2026.12.16-8394d4f5b): compare by the date",
       "matchPackageNames": ["searxng/searxng"],
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$"
+    },
+    {
+      "description": "20.04.1 is an old ubuntu-based tag from 2021, not a newer qbittorrent",
+      "matchPackageNames": ["linuxserver/qbittorrent"],
+      "allowedVersions": "<20"
     }
   ]
 }
