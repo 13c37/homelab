@@ -25,4 +25,5 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - [ ] wake-on-lan from the agent so it can wake the main pc.
 - [ ] decide whether the agent stays as is or gets replaced by another tool.
 - [ ] remote access to jellyfin from the phone without tailscale on it (likely the cloudflare tunnel).
-- [ ] more storage or a private photo cloud (bigger hdd, immich): considered, not decided.
+- [ ] a second copy of the immich photos on another machine. until then immich is an extra copy, never the only one.
+- [ ] more storage (bigger hdd or ssd): considered, not decided.

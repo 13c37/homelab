@@ -12,6 +12,16 @@
       "groupName": "container patch updates"
     },
     {
+      "description": "immich server and machine learning have to run the same version",
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
+      "groupName": "immich"
+    },
+    {
+      "description": "a new postgres major needs a migration: only by hand, with the immich release notes",
+      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "enabled": false
+    },
+    {
       "description": "searxng tags are date-sha (2026.12.16-8394d4f5b): compare by the date",
       "matchPackageNames": ["searxng/searxng"],
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$"
