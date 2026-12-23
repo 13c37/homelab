@@ -58,13 +58,14 @@ flowchart LR
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, the local model on the main pc as fallback) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [hermes agent](hermes) | self-hosted ai agent with a local model on the main pc, chat through a private telegram bot | telegram (allowlisted user only) |
-| backups | daily (evening) proxmox backup of both lxcs to the hdd | |
+| backups | daily (evening) proxmox backup of both lxcs to the hdd; the newest of each is [copied to the main pc](backup/pull.ps1) every week | |
 | [bitwarden export](bitwarden/export.ps1) | weekly password-protected export of my bitwarden vault, on the main pc and on the hdd | |
 
 ## layout
 
 ```
 .github/workflows/      ci: secret scan, compose validation, shellcheck
+backup/pull.ps1         weekly copy of the newest backups to the main pc (runs there)
 bitwarden/export.ps1    weekly bitwarden vault export (runs on the main pc)
 deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site and bot sync
 docker/daemon.json      docker daemon settings inside the lxc (log rotation, live-restore)
@@ -149,7 +150,9 @@ pct stop <new-id> && pct destroy <new-id>
 
 `<storage>` needs room for the container's full contents and has to allow containers (`pvesm status --content rootdir`; for a directory storage that only holds backups, `pvesm set <storage> --content backup,rootdir`). not the ssd pool if the copy doesn't clearly fit: the running containers write to the same pool, and they break when it's full. i repeat this every few months.
 
-**accepted risk:** no off-site copy. the backups live on the same machine, so a dead hdd, theft or fire loses them together with the original.
+**second copy:** the backups share the hdd with the media, so a task on the main pc ([backup/pull.ps1](backup/pull.ps1)) pulls the newest archive of each lxc and the newest host config every sunday, compares checksums and keeps two of each. it pulls over ssh, so the server has no access to the pc. the daily report warns when the last good copy is older than 8 days. to restore from it, copy the archive back into the backup storage's `dump` folder first.
+
+**accepted risk:** no off-site copy, and the media itself has no second copy. theft or fire loses server and pc together.
 
 ## roadmap
 
