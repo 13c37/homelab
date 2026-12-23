@@ -1,6 +1,6 @@
 #!/bin/sh
 # Read-only status of the Docker LXC for the daily report.
-# Only callable through a restricted SSH key (forced command), see hermes/README.md.
+# Run by homelab-report.sh from the proxmox host.
 docker ps -a --format '{{.Names}}|{{.Status}}' | sort | while IFS='|' read -r n s; do
   case "$s" in
     *unhealthy*|Exited*|Restarting*|Dead*|Created*|Paused*) m="⚠️" ;;

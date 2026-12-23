@@ -1,6 +1,6 @@
 # homelab
 
-my home server: a repurposed office desktop running proxmox. it does dns filtering, media streaming, monitoring, a file share, a public website and a private ai agent, with no port open on the router.
+my home server: a repurposed office desktop running proxmox. it does dns filtering, media streaming, monitoring, a file share, a public website and a discord bot, with no port open on the router.
 
 ## hardware
 
@@ -20,9 +20,7 @@ flowchart LR
 
   subgraph pve[proxmox ve]
     ts
-    subgraph hct[lxc 'hermes']
-      hermes[hermes agent<br>gateway]
-    end
+    report[daily report<br>systemd timer]
     subgraph ct[docker lxc · unprivileged]
       adg[adguard home]
       jf[jellyfin<br>igpu transcoding]
@@ -46,8 +44,8 @@ flowchart LR
   hdd --- media
   hdd --- mdl
   hdd --- lain
-  hermes <-->|outbound polling| tg
-  hermes -->|openai api, lan| lms[lm studio<br>on main pc]
+  report -->|https| tg
+  lain -->|fallback model, lan| lms[lm studio<br>on main pc]
 ```
 
 ## services
@@ -64,7 +62,7 @@ flowchart LR
 | [media](stacks/media) | movie and tv library: seerr to browse and request titles (also from the phone), prowlarr, radarr, sonarr and qbittorrent (qbittorrent only through a vpn container), played by jellyfin | `:5055`, `:9696`, `:7878`, `:8989`, `:8080`, lan + tailscale |
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, the local model on the main pc as fallback) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
-| [hermes agent](hermes) | self-hosted ai agent with a local model on the main pc, chat through a private telegram bot | telegram (allowlisted user only) |
+| [daily report](status/homelab-report.sh) | every evening: containers, disks, backups, deploys and pending updates | telegram message, outbound only |
 | backups | daily (evening) proxmox backup of both lxcs to the hdd; the newest of each is [copied to the main pc](backup/pull.ps1) every week | |
 | [bitwarden export](bitwarden/export.ps1) | weekly password-protected export of my bitwarden vault, on the main pc and on the hdd | |
 
@@ -77,11 +75,11 @@ bitwarden/export.ps1    weekly bitwarden vault export (runs on the main pc)
 deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site and bot sync
 docker/daemon.json      docker daemon settings inside the lxc (log rotation, live-restore)
 docs/decisions.md       rejected ideas and open items
-hermes/                 ai agent lxc: setup notes and non-secret config examples
+hermes/                 retired ai agent lxc: setup notes, kept until the lxc is deleted
 proxmox/docker-lxc.conf lxc definition (unprivileged, nesting, igpu passthrough, hdd bind mount)
 samba/smb.conf          file share config (reference copy, applied by hand)
 stacks/<service>/       one docker compose stack per service
-status/                 read-only status scripts for the agent's daily report
+status/                 daily report and its read-only status scripts
 ```
 
 runtime data (`config/`, `data/`, …), `.env` files and the website content are not in this repo.
@@ -100,7 +98,7 @@ runtime data (`config/`, `data/`, …), `.env` files and the website content are
 - **outside heartbeat:** uptime kuma and the daily report run on the server itself, so they go silent together with it. a timer in the docker lxc ([deploy/heartbeat.timer](deploy/heartbeat.timer)) pings an external check (healthchecks.io) every 5 minutes; when the pings stop (power, router, internet or the lxc down), the check alerts me. outbound only, no server of my own outside the house. the ping url lives only on the server (`/etc/homelab-heartbeat.env`).
 - **bitwarden stays in the cloud, backed up by an export** instead of self-hosting vaultwarden: a second server would not sync with the cloud vault, and it would live on a box without an off-site copy. a scheduled task on the main pc ([bitwarden/export.ps1](bitwarden/export.ps1)) exports the vault weekly as password-protected `encrypted_json` (restorable without the bitwarden account), keeps 12 on the pc and copies them to the hdd through the samba share. the api key, master password and export password are stored dpapi-encrypted for my windows user only. the daily report warns when the newest export on the hdd is older than 8 days.
 - **own music library instead of spotify:** since february 2026 the spotify api reads playlists and liked songs only with your own developer app, which needs premium. so nothing reads from spotify: a small container ([stacks/musicdl](stacks/musicdl)) takes lists i drop on the share, finds each song on youtube music (yt-dlp, ytmusicapi), saves it as opus and writes an `.m3u8` per list for jellyfin. first 500 songs per list; songs that leave a list stay on disk, trimming is by hand.
-- **ai agent in its own lxc, model on the main pc:** the agent can run commands, so it has its own container, separate from the docker services (files and processes, not the network: both are on the lan), and inference runs on a real gpu over the lan. details in [hermes/](hermes).
+- **daily report as a plain timer, not an agent job:** a script on the proxmox host reads both sides itself and posts to telegram, so it needs no ssh keys, no llm and no second lxc.
 
 ## problems i ran into
 

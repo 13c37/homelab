@@ -10,7 +10,8 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **`latest` tags or renovate automerge:** every update stays a reviewed pr.
 - **a vm per service, port forwarding on the router.**
 - **csp hashes for inline scripts:** the scripts moved to `.js` files instead, so the csp stays strict without hashes.
-- **an agent that can change the servers:** the local model only reads status, through forced-command ssh keys.
+- **a self-hosted ai agent (hermes):** ran from 2026-11-20 to 2026-12-23. i hardly chatted with it, it only answered while the main pc was on, a 12b model is weak at agent tasks, and it could run commands on the lan. its one daily job, the status report, never needed a model and is a systemd timer now.
+- **an agent that can change the servers:** changes go through reviewed prs only.
 - **internal https for lan services through caddy:** lan only, and no service needs it; certificate upkeep for nothing.
 - **`pct snapshot` for the docker lxc:** proxmox can't snapshot a ct with a host bind mount; a fresh `vzdump` before risky changes instead.
 - **guest access on the smb share** to please windows 11.
@@ -23,7 +24,5 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **tailscale funnel for the website:** worked, but only on a `.ts.net` name. replaced by a cloudflare tunnel when the site got its own domain.
 
 ## open
-- [ ] wake-on-lan from the agent so it can wake the main pc.
-- [ ] decide whether the agent stays as is or gets replaced by another tool.
 - [ ] remote access to jellyfin from the phone without tailscale on it (likely the cloudflare tunnel).
 - [ ] more storage or a private photo cloud (bigger hdd, immich): considered, not decided.

@@ -1,6 +1,6 @@
 # contributing
 
-this repo is the source of truth for my proxmox homelab. architecture, design decisions and restore steps are in [README.md](README.md), the agent lxc in [hermes/README.md](hermes/README.md), rejected ideas and open items in [docs/decisions.md](docs/decisions.md). environment-specific details (ips, hostnames, accounts, inventory) stay out of the repo.
+this repo is the source of truth for my proxmox homelab. architecture, design decisions and restore steps are in [README.md](README.md), the retired agent lxc in [hermes/README.md](hermes/README.md), rejected ideas and open items in [docs/decisions.md](docs/decisions.md). environment-specific details (ips, hostnames, accounts, inventory) stay out of the repo.
 
 ## git and prs
 
@@ -21,7 +21,7 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 
 ### tech
 
-- one unprivileged docker lxc for all stacks, one stack per folder in `stacks/<service>/`. the agent has its own lxc.
+- one unprivileged docker lxc for all stacks, one stack per folder in `stacks/<service>/`. no second lxc for an agent any more (why: [docs/decisions.md](docs/decisions.md)).
 - every image is pinned to an exact version (or a commit sha for built images); updates only via renovate prs (conventional titles via `:semanticCommits`). no `latest`.
 - runtime data (`config/`, `data/`, `conf/`, `work/`, `www/`) and `.env` live only on the server; `.env.example` shows the shape.
 - **this repo is public:** never commit ips, lan hostnames, tailnet names, router model, account names, versions of host software, or secrets. those go in `.env` on the server.
@@ -50,6 +50,6 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 ### layout on the server
 
 - docker lxc: repo checkout at `/opt/homelab`, `/opt/stacks` → `/opt/homelab/stacks`; site repo checkout at `/opt/site`, bot repo checkout at `/opt/lain`.
-- proxmox host: no checkout. `status/status-pve.sh` is installed by hand as `/usr/local/bin/homelab-status` (the agent key's forced command); reinstall it after changing the script.
+- proxmox host: no checkout. installed by hand, so reinstall after a change: `status/status-pve.sh` as `/usr/local/bin/homelab-status`, `status/homelab-report.sh` as `/usr/local/bin/homelab-report`, `deploy/homelab-report.service` and `.timer` in `/etc/systemd/system/`. the chat id is in `/etc/homelab-report.env`, the bot token in `/etc/homelab-report.token` (both `chmod 600`, never in the repo). test: `homelab-report --print` shows the report, `systemctl start homelab-report` sends it.
 - docker lxc also runs `heartbeat.timer` (unit files from `deploy/`): outside heartbeat, see the readme.
-- logs: `journalctl -u homelab-deploy`, `-u site-sync`, `-u lain-sync` and `-u heartbeat` (docker lxc), `journalctl -u hermes-gateway` (agent lxc).
+- logs: `journalctl -u homelab-deploy`, `-u site-sync`, `-u lain-sync` and `-u heartbeat` (docker lxc), `journalctl -u homelab-report` (proxmox host).

@@ -1,5 +1,7 @@
 # hermes: self-hosted ai agent
 
+> **retired on 2026-12-23** (why: [docs/decisions.md](../docs/decisions.md)). the lxc is stopped and kept for about two weeks as a fallback; this folder goes with it. the daily report below now runs as [deploy/homelab-report.timer](../deploy/homelab-report.timer).
+
 [hermes agent](https://github.com/NousResearch/hermes-agent) (nous research) running in its own lxc on the proxmox host, reachable from my phone through a private telegram bot. the model runs **locally on my main pc** via lm studio: no cloud llm, no api costs, prompts never leave the house.
 
 ## how it fits together
@@ -83,4 +85,3 @@ every evening the agent posts a status report to telegram: containers and health
 - **read-only by construction, not by prompt:** the agent's ssh key is accepted by the docker lxc and the proxmox host only with a forced command (`restrict,command="…"` in `authorized_keys`). whatever the model types, the hosts only ever run [`status/status-docker.sh`](../status/status-docker.sh) / [`status/status-pve.sh`](../status/status-pve.sh).
 - changes to the servers are never done by the local model; they go through reviewed pull requests.
 
-open items (wake-on-lan) are in [docs/decisions.md](../docs/decisions.md#open).
