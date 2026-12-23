@@ -1,0 +1,78 @@
+# movie and tv library: prowlarr (indexers) -> radarr/sonarr -> qbittorrent -> jellyfin.
+# only qbittorrent runs inside the vpn container: without a tunnel it has no network at all.
+# everything lives under one mount (/media/video -> /data), so a finished download is hardlinked
+# into the library instead of copied. setup: README.md in this folder.
+x-app: &app
+  restart: unless-stopped
+  environment: &env
+    PUID: "1000"                # owner of the media folder
+    PGID: "1000"
+    UMASK: "002"
+    TZ: Europe/Berlin
+
+services:
+  gluetun:
+    image: qmcgaw/gluetun:v3.41.3
+    container_name: gluetun
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun   # needs dev1 in proxmox/docker-lxc.conf
+    environment:
+      VPN_SERVICE_PROVIDER: custom
+      VPN_TYPE: wireguard
+      WIREGUARD_ENDPOINT_IP: ${WIREGUARD_ENDPOINT_IP}
+      WIREGUARD_ENDPOINT_PORT: ${WIREGUARD_ENDPOINT_PORT}
+      WIREGUARD_PUBLIC_KEY: ${WIREGUARD_PUBLIC_KEY}
+      WIREGUARD_PRIVATE_KEY: ${WIREGUARD_PRIVATE_KEY}
+      WIREGUARD_ADDRESSES: ${WIREGUARD_ADDRESSES}
+      WIREGUARD_MTU: ${WIREGUARD_MTU:-1280}
+      TZ: Europe/Berlin
+    ports:
+      - "8080:8080"             # qbittorrent web ui, published here because it shares this network
+
+  qbittorrent:
+    <<: *app
+    image: linuxserver/qbittorrent:5.3.1
+    container_name: qbittorrent
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        restart: true           # recreated gluetun = new network namespace, so restart this too
+    environment:
+      <<: *env
+      WEBUI_PORT: "8080"
+    volumes:
+      - ./config/qbittorrent:/config
+      - /media/video/torrents:/data/torrents
+
+  prowlarr:
+    <<: *app
+    image: linuxserver/prowlarr:3.2.1
+    container_name: prowlarr
+    ports:
+      - "9696:9696"
+    volumes:
+      - ./config/prowlarr:/config
+
+  radarr:
+    <<: *app
+    image: linuxserver/radarr:7.0.3
+    container_name: radarr
+    ports:
+      - "7878:7878"
+    volumes:
+      - ./config/radarr:/config
+      - /media/video:/data
+
+  sonarr:
+    <<: *app
+    image: linuxserver/sonarr:4.0.20
+    container_name: sonarr
+    ports:
+      - "8989:8989"
+    volumes:
+      - ./config/sonarr:/config
+      - /media/video:/data
