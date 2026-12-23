@@ -23,6 +23,7 @@ services:
       HUB_URL: http://localhost:8090
       KEY: ${KEY}
       TOKEN: ${TOKEN}
+      SENSORS: coretemp_*             # the mainboard chip reports 118 °c on inputs without a probe
     volumes:
       - ./data/agent:/var/lib/beszel-agent
       - ./data/socket:/beszel_socket
