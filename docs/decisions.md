@@ -3,7 +3,7 @@
 the design decisions that shaped the setup are in the [readme](../README.md#design-decisions). this file keeps what was considered and rejected, and what is still open. the history is the git log.
 
 ## considered and rejected
-- **off-site copy of the backups:** accepted risk.
+- **off-site copy of the backups:** accepted risk. a weekly copy on the main pc covers a dead server disk, not theft or fire.
 - **public adguard dns** instead of a self-hosted adguard home.
 - **dns over ipv6:** dns stays ipv4 only.
 - **quad9 as the only upstream:** cloudflare doh stays as a second upstream so dns keeps working if quad9 is down.

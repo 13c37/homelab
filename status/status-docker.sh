@@ -42,5 +42,11 @@ if [ -n "$last" ] && [ -n "$(find "$last" -mtime -8)" ]; then
 else
   echo "⚠️ bitwarden export: ${last:+last $(basename "$last" .json | cut -d- -f2-), }none in the last 8 days"
 fi
+mark=/media/backups/server-copy/last-ok.txt   # written by the pc after a good copy, see backup/pull.ps1
+if [ -n "$(find "$mark" -mtime -8 2>/dev/null)" ]; then
+  echo "✅ backup copy on the pc: $(date -r "$mark" +%F)"
+else
+  echo "⚠️ backup copy on the pc: none in the last 8 days"
+fi
 n=$(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l)
 echo "📦 OS updates pending: $n"
