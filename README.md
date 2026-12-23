@@ -1,6 +1,6 @@
 # homelab
 
-my home server: a repurposed office desktop running proxmox. it does dns filtering, media streaming, monitoring, a file share, a public website and a discord bot, with no port open on the router.
+my home server: a repurposed office desktop running proxmox. it does dns filtering, media streaming, a private photo cloud, monitoring, a file share, a public website and a discord bot, with no port open on the router.
 
 ## hardware
 
@@ -24,6 +24,7 @@ flowchart LR
     subgraph ct[docker lxc · unprivileged]
       adg[adguard home]
       jf[jellyfin<br>igpu transcoding]
+      imm[immich<br>photo cloud]
       kuma[uptime kuma]
       bes[beszel]
       hp[homepage]
@@ -40,6 +41,7 @@ flowchart LR
   cf <-->|outbound tunnel| cfd
   adg -->|dns-over-https| doh[(quad9 / cloudflare)]
   hdd[(hdd)] --- jf
+  hdd --- imm
   hdd --- smb
   hdd --- media
   hdd --- mdl
@@ -55,7 +57,7 @@ flowchart LR
 | [adguard home](stacks/adguard) | network-wide ad, tracker and malware blocking; upstreams quad9 and cloudflare over dns-over-https | lan dns (`:53`), web ui lan only |
 | [jellyfin](stacks/jellyfin) | media server with quick sync hardware transcoding | lan + tailscale |
 | [immich](stacks/immich) | private photo cloud with phone upload; the photos are not in the proxmox backup, only [copied to the main pc](backup/pull.ps1) every week | `:2283`, lan + tailscale |
-| [uptime kuma](stacks/uptime-kuma) | uptime monitoring of every service, including the public site | `:3001`, lan + tailscale |
+| [uptime kuma](stacks/uptime-kuma) | uptime monitoring of the main services, including the public site | `:3001`, lan + tailscale |
 | [beszel](stacks/beszel) | history of cpu, ram, disk and network, per container too; shows why something is slow or down | `:8090`, lan + tailscale |
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
 | [site](stacks/site) | static website served by caddy, public on [13c37.dev](https://13c37.dev) through a cloudflare tunnel | internet (https) |
@@ -92,9 +94,9 @@ runtime data (`config/`, `data/`, …), `.env` files and the website content are
 - **host networking** only for adguard (dns on port 53 for the whole lan) and jellyfin (client auto-discovery); everything else uses port mappings.
 - **public website without port forwarding:** a cloudflared container connects out to cloudflare, which terminates https for 13c37.dev and passes requests to caddy. the home ip stays hidden and it works behind cgnat. the trade-off: cloudflare sees the traffic, fine for a public static page. it replaced tailscale funnel, which can't use an own domain.
 - **pinned image versions, updated through renovate prs** instead of `latest`: every update is reviewed with its changelog and can be rolled back by reverting one commit. exception: apps that migrate their data on start, like jellyfin, [can't go back](https://jellyfin.org/docs/general/administration/backup-and-restore/) to an older version without a backup from before the update.
-- **bounded docker logs** ([docker/daemon.json](docker/daemon.json)): the default log driver grows without limit and would eventually fill the 30 gb container disk. `local` driver, 3 × 10 mb per container.
+- **bounded docker logs** ([docker/daemon.json](docker/daemon.json)): the default log driver grows without limit and would eventually fill the 38 gb container disk. `local` driver, 3 × 10 mb per container.
 - **`live-restore`** in the same file: a docker patch update restarts only the daemon, not the containers, so dns and the site stay up. docker [supports this for patch releases only](https://docs.docker.com/engine/daemon/live-restore/), without skipping any; for bigger updates, plan a restart of every container.
-- **automatic os updates in both lxcs** (`unattended-upgrades` with debian's default origins: security and stable point releases). docker itself and the proxmox host are updated by hand once a month, because those updates can restart every container or need a reboot.
+- **automatic os updates in the docker lxc** (`unattended-upgrades` with debian's default origins: security and stable point releases). docker itself and the proxmox host are updated by hand once a month, because those updates can restart every container or need a reboot.
 - **media is read-only for jellyfin**, and it only sees its library folders, not the backups and archives on the same share; writes come from the samba share, the download stacks (media, musicdl) and lain's archive.
 - **outside heartbeat:** uptime kuma and the daily report run on the server itself, so they go silent together with it. a timer in the docker lxc ([deploy/heartbeat.timer](deploy/heartbeat.timer)) pings an external check (healthchecks.io) every 5 minutes; when the pings stop (power, router, internet or the lxc down), the check alerts me. outbound only, no server of my own outside the house. the ping url lives only on the server (`/etc/homelab-heartbeat.env`).
 - **bitwarden stays in the cloud, backed up by an export** instead of self-hosting vaultwarden: a second server would not sync with the cloud vault, and it would live on a box without an off-site copy. a scheduled task on the main pc ([bitwarden/export.ps1](bitwarden/export.ps1)) exports the vault weekly as password-protected `encrypted_json` (restorable without the bitwarden account), keeps 12 on the pc and copies them to the hdd through the samba share. the api key, master password and export password are stored dpapi-encrypted for my windows user only. the daily report warns when the newest export on the hdd is older than 8 days.
@@ -131,7 +133,7 @@ renovate pr → ci → review & merge → server pulls → docker compose up -d
 
 **secrets** (tunnel token, bot tokens, allowed hosts) live in each stack's `.env` on the server; `.env.example` shows the shape. new stack: `cp .env.example .env`, fill it in, `chmod 600 .env`, `docker compose up -d`.
 
-**updates:** renovate checks weekly and opens a pr per update; patch updates of the non-critical images are grouped (adguard, jellyfin, cloudflared and caddy stay single prs and are merged by hand).
+**updates:** renovate checks weekly and opens a pr per update; patch updates of the non-critical images are grouped (adguard, jellyfin, cloudflared and caddy stay single prs and are merged by hand; immich gets its own pr, its postgres is only updated by hand).
 
 ## restore
 
