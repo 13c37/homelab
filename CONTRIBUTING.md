@@ -44,7 +44,7 @@ everything written in this repo is lowercase: commit messages, pr titles and bod
 - **site content** comes from a private repo, pulled by the `site-sync` timer. change the site repo, never `www/` by hand. the repo's name stays out of this public repo.
 - **bot code** (lain, a patched lavamusic) lives in a private repo with its own rules and ci (why: readme). the `lain-sync` timer pulls it to `/opt/lain` and rebuilds the bot; only the stack is here.
 - **merged once ci is green:** changes that can't take anything down: docs, `.gitignore`, ci, read-only status scripts, small compose changes to non-critical stacks (homepage, uptime-kuma).
-- **merged by hand, at a planned time:** anything that can take down the server, dns or the network: the adguard stack (every redeploy is a short lan dns outage), the site stack (public site), jellyfin and adguard image bumps, network, firewall, tailscale, the cloudflare tunnel, `deploy/`.
+- **merged by hand, at a planned time:** anything that can take down the server, dns or the network: the adguard stack (every redeploy is a short lan dns outage), the site stack (public site), jellyfin and adguard image bumps (jellyfin only with a fresh backup: it has no downgrade), network, firewall, tailscale, the cloudflare tunnel, `deploy/`.
 - **site stack:** always `docker compose up -d --force-recreate` (compose does not notice a changed `Caddyfile`). hostname routes are set in the cloudflare dashboard, not here.
 
 ### layout on the server
