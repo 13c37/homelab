@@ -25,5 +25,4 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 
 ## open
 - [ ] remote access to jellyfin from the phone without tailscale on it (likely the cloudflare tunnel).
-- [ ] a second copy of the immich photos on another machine. until then immich is an extra copy, never the only one.
 - [ ] more storage (bigger hdd or ssd): considered, not decided.
