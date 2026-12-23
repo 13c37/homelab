@@ -1,4 +1,4 @@
-# movie and tv library: prowlarr (indexers) -> radarr/sonarr -> qbittorrent -> jellyfin.
+# movie and tv library: seerr (requests) -> radarr/sonarr -> prowlarr (indexers) -> qbittorrent -> jellyfin.
 # only qbittorrent runs inside the vpn container: without a tunnel it has no network at all.
 # everything lives under one mount (/media/video -> /data), so a finished download is hardlinked
 # into the library instead of copied. setup: README.md in this folder.
@@ -76,3 +76,23 @@ services:
     volumes:
       - ./config/sonarr:/config
       - /media/video:/data
+
+  # one page to browse and request movies and shows, made for the phone. holds the api keys of
+  # radarr and sonarr, so lan and tailscale only.
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    container_name: seerr
+    init: true
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+    ports:
+      - "5055:5055"
+    volumes:
+      - ./config/seerr:/app/config   # must exist and belong to 1000:1000, the image can't fix that itself
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 60s
+      interval: 30s
+      timeout: 5s
+      retries: 3

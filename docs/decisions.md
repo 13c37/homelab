@@ -19,6 +19,7 @@ the design decisions that shaped the setup are in the [readme](../README.md#desi
 - **automatic off-site copy of the bitwarden exports:** the cloud vault is already off-site; the exports cover losing it, and losing the house at the same time is unlikely. not worth a sync tool and another stored login on the pc. a copy dragged to cloud storage by hand now and then is enough (the files are encrypted).
 - **vaultwarden, as a replacement or a backup of bitwarden:** a second server doesn't sync with the cloud vault and would sit on a box without an off-site copy. a weekly encrypted export covers the backup instead (see the readme).
 - **spotdl synced from spotify (liked songs or playlists):** needs the spotify web api with user login since february 2026, so a premium developer app; i don't have premium. a rolling liked-songs window is impossible without it.
+- **radarr and sonarr web uis, nzb360 or cupola on the phone** instead of seerr: sonarr can only search, not browse; nzb360 charges for remote management; cupola needs seerr for browsing anyway.
 - **tailscale funnel for the website:** worked, but only on a `.ts.net` name. replaced by a cloudflare tunnel when the site got its own domain.
 
 ## open
