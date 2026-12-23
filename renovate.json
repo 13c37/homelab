@@ -27,9 +27,9 @@
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$"
     },
     {
-      "description": "20.04.1 is an old ubuntu-based tag from 2021, not a newer qbittorrent",
+      "description": "14.3.9 and 20.04.1 are old tags from 2022 and 2021, not a newer qbittorrent",
       "matchPackageNames": ["linuxserver/qbittorrent"],
-      "allowedVersions": "<20"
+      "allowedVersions": "<14"
     }
   ]
 }
