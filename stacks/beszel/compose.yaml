@@ -1,0 +1,30 @@
+# history of cpu, ram, disk and network, per container too. uptime kuma says that something is
+# down, this shows why. the agent idles with an error until KEY and TOKEN are in .env.
+services:
+  beszel:
+    image: henrygd/beszel:0.21.2
+    container_name: beszel
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      APP_URL: ${APP_URL}
+    volumes:
+      - ./data/hub:/beszel_data
+      - ./data/socket:/beszel_socket
+
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host                # real network counters of the lxc
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      HUB_URL: http://localhost:8090
+      KEY: ${KEY}
+      TOKEN: ${TOKEN}
+    volumes:
+      - ./data/agent:/var/lib/beszel-agent
+      - ./data/socket:/beszel_socket
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # container stats. :ro doesn't limit the api: this is root-like access
+      - /media/.beszel:/extra-filesystems/hdd:ro       # empty folder, makes the hdd show up
