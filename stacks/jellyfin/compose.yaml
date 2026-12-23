@@ -12,4 +12,9 @@ services:
     volumes:
       - ./config:/config
       - ./cache:/cache
-      - /media:/media:ro        # media library, read-only
+      # only the library folders, read-only: the rest of the share (backups, archives) stays out.
+      # a new library needs its folder here first.
+      - /media/video/movies:/media/video/movies:ro
+      - /media/video/tv:/media/video/tv:ro
+      - /media/music:/media/music:ro
+      - /media/Saved Pictures:/media/Saved Pictures:ro
