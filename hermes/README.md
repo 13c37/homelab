@@ -83,4 +83,4 @@ every evening the agent posts a status report to telegram: containers and health
 - **read-only by construction, not by prompt:** the agent's ssh key is accepted by the docker lxc and the proxmox host only with a forced command (`restrict,command="…"` in `authorized_keys`). whatever the model types, the hosts only ever run [`status/status-docker.sh`](../status/status-docker.sh) / [`status/status-pve.sh`](../status/status-pve.sh).
 - changes to the servers are never done by the local model; they go through reviewed pull requests.
 
-open items (wake-on-lan, os updates) are in [docs/decisions.md](../docs/decisions.md#open).
+open items (wake-on-lan) are in [docs/decisions.md](../docs/decisions.md#open).
