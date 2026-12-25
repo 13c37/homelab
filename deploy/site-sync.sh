@@ -9,7 +9,7 @@ set -euo pipefail
 SRC=/opt/site                              # checkout of the private site repo
 DST=/opt/homelab/stacks/site/www           # gitignored in this repo, served as /srv
 STATE=/var/lib/site-sync/synced            # last commit copied without errors
-SERVE='\.(html|css|js|svg|png|jpe?g|webp|gif|ico|woff2?)$'  # allowlist: readme, ci, renovate.json, notes stay private
+SERVE='\.(html|css|js|svg|png|jpe?g|webp|mp4|gif|ico|woff2?)$'  # allowlist: readme, ci, renovate.json, notes stay private
 mkdir -p "$(dirname "$STATE")"
 cd "$SRC"
 
