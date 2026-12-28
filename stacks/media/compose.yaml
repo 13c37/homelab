@@ -12,7 +12,7 @@ x-app: &app
 
 services:
   gluetun:
-    image: qmcgaw/gluetun:v3.41.3
+    image: qmcgaw/gluetun:v3.41.4
     container_name: gluetun
     restart: unless-stopped
     cap_add:
@@ -34,7 +34,7 @@ services:
 
   qbittorrent:
     <<: *app
-    image: linuxserver/qbittorrent:5.3.1
+    image: linuxserver/qbittorrent:5.3.2
     container_name: qbittorrent
     network_mode: service:gluetun
     depends_on:
