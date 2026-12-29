@@ -5,4 +5,6 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+# oneshot has no limit by default: one hung run would block every later one (image pulls included)
+TimeoutStartSec=45min
 ExecStart=/opt/homelab/deploy/deploy.sh

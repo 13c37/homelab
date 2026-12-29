@@ -6,4 +6,6 @@ ConditionPathExists=/opt/lain/.git
 
 [Service]
 Type=oneshot
+# oneshot has no limit by default: one hung run would block every later one (a full image build included)
+TimeoutStartSec=45min
 ExecStart=/opt/homelab/deploy/lain-sync.sh
