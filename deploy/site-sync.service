@@ -6,4 +6,6 @@ ConditionPathExists=/opt/site/.git
 
 [Service]
 Type=oneshot
+# oneshot has no limit by default: one hung run would block every later one (a git pull)
+TimeoutStartSec=5min
 ExecStart=/opt/homelab/deploy/site-sync.sh
