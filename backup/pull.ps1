@@ -52,7 +52,8 @@ function Copy-Photos {
   [Console]::OutputEncoding = [Text.Encoding]::UTF8
   $dir = Join-Path $Dest 'immich'
   New-Item -ItemType Directory -Force $dir | Out-Null
-  $find = "if cd '$Photos' 2>/dev/null; then for d in library upload profile backups; do [ ! -d `$d ] || find `$d -type f ! -name '.immich' ! -name '*.tmp' -printf '%s %p\n'; done; fi"
+  # a missing photo folder or an unreadable file is an error: "0 new files" would hide it behind a green marker
+  $find = "cd '$Photos' || exit 1; for d in library upload profile backups; do [ ! -d `$d ] || find `$d -type f ! -name '.immich' ! -name '*.tmp' -printf '%s %p\n' || exit 1; done"
   $need = @(foreach ($line in Invoke-Server $find) {
     $size, $path = $line -split ' ', 2
     $have = Get-Item -LiteralPath (Join-Path $dir $path) -ErrorAction SilentlyContinue
