@@ -2,6 +2,15 @@
 
 the design decisions that shaped the setup are in the [readme](../README.md#design-decisions). this file keeps what was considered and rejected, and what is still open. the history is the git log.
 
+## principles
+
+what the decisions have in common, as a guide for new ones. a specific decision wins over a principle; a case no principle covers goes to the maintainer.
+
+1. **every change goes through a reviewed pr.** what runs on the server is what git says, with versions pinned. (proof: rejected: `latest` tags and renovate automerge; rejected: an agent that can change the servers)
+2. **open no door into the home network.** outside access goes through an outbound tunnel or a private network. (proof: rejected: port forwarding on the router; the site moved to a cloudflare tunnel, #74)
+3. **a service has to earn its upkeep.** if it adds maintenance or risk for little use, it goes or never comes. (proof: the self-hosted agent was removed and the status report became a systemd timer, #100; rejected: internal https for lan services; rejected: vaultwarden)
+4. **back up as far as the loss is worth, and write down the rest.** a simple copy covers the likely failure, and the remaining risk is named. (proof: weekly copy on the main pc, #95 and #101; rejected: off-site backups and automatic off-site bitwarden exports, #59)
+
 ## considered and rejected
 - **off-site copy of the backups:** accepted risk. a weekly copy on the main pc covers a dead server disk, not theft or fire.
 - **public adguard dns** instead of a self-hosted adguard home.
