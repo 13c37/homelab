@@ -33,6 +33,8 @@ what the decisions have in common, as a guide for new ones. a specific decision 
 - **radarr and sonarr web uis, nzb360 or cupola on the phone** instead of seerr: sonarr can only search, not browse; nzb360 charges for remote management; cupola needs seerr for browsing anyway.
 - **tailscale funnel for the website:** worked, but only on a `.ts.net` name. replaced by a cloudflare tunnel when the site got its own domain.
 
+- **sharing more than the open papers with the swarm helper** (its "all collections" or anna's archive parts): those are mostly books, comics and software without a licence to pass them on. only the cc by and cc0 paper bundles run, see the [media readme](../stacks/media/README.md#what-does-papers-share).
+
 ## on trial
 - **hermes, the self-hosted agent, until 2027-01-14.** back since 2026-12-31 because a better model fits the pc now (`ternary-bonsai-2.5-27b`), which fixes one of the reasons it was retired: the weak tool use. the others still hold: it only answers while the pc is on, and it can run commands in its lxc and reach the lan. it gets no rights on the servers, and the status report stays a systemd timer.
   - it stays if i use it on my own at least a few times a week and it finishes tasks with several steps.

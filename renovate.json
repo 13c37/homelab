@@ -30,6 +30,12 @@
       "description": "14.3.9 and 20.04.1 are old tags from 2022 and 2021, not a newer qbittorrent",
       "matchPackageNames": ["linuxserver/qbittorrent"],
       "allowedVersions": "<14"
+    },
+    {
+      "description": "libtorrent has no wheels for python 3.14 and newer",
+      "matchFileNames": ["stacks/media/papers/Dockerfile"],
+      "matchPackageNames": ["python"],
+      "allowedVersions": "<3.14"
     }
   ]
 }
