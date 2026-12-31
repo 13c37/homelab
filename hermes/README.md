@@ -1,6 +1,6 @@
 # hermes: self-hosted ai agent
 
-> **retired on 2026-12-23** (why: [docs/decisions.md](../docs/decisions.md)). the lxc is stopped and kept for about two weeks as a fallback; this folder goes with it. the daily report below now runs as [deploy/homelab-report.timer](../deploy/homelab-report.timer).
+> **on trial until 2027-01-14.** retired on 2026-12-23, back since 2026-12-31 with a better model. why, and what would retire it again: [docs/decisions.md](../docs/decisions.md#on-trial).
 
 [hermes agent](https://github.com/NousResearch/hermes-agent) (nous research) running in its own lxc on the proxmox host, reachable from my phone through a private telegram bot. the model runs **locally on my main pc** via lm studio: no cloud llm, no api costs, prompts never leave the house.
 
@@ -17,7 +17,7 @@ flowchart LR
   gw <-->|outbound polling, https| tgapi
   gw -->|openai-compatible api<br>lan only, :1234| lms
   subgraph pc[main pc · windows]
-    lms[lm studio server<br>gemma 4 12b heretic qat on gpu]
+    lms[lm studio server<br>ternary bonsai 2.5 27b on gpu]
   end
 ```
 
@@ -25,12 +25,12 @@ flowchart LR
 |---|---|---|
 | hermes agent + gateway | dedicated lxc (debian 13) | agent runtime, memory, skills, telegram connector |
 | lm studio | my main pc | serves the model through its openai-compatible endpoint |
-| model | gemma 4 12b heretic, qat (quantization-aware trained 4-bit, uncensored) | fits fully in 16 gb vram at 64k context; shared with the lain discord bot, so lm studio never swaps models. choice and numbers: lain repo `docs/chat.md` |
+| model | `ternary-bonsai-2.5-27b` (prism-ml, `Q2_0`, 7.7 gb, plus image file) | fits fully in 16 gb vram at 64k context with a 4-bit kv cache, 13.0 gb in use with desktop apps open; about 49 tok/s, a 12k-token log is read in 18 s. only the agent uses it |
 | telegram bot | telegram | chat interface from anywhere, no port forwarding |
 
 ## runtime benchmark (lm studio)
 
-same model, settings and prompt (~380 tokens output, 32k context, all 48 layers on gpu, thinking off):
+measured with the first model, a gemma 4 12b (~380 tokens output, 32k context, all 48 layers on gpu, thinking off):
 
 | runtime | generation | time to first token |
 |---|---|---|
@@ -39,16 +39,21 @@ same model, settings and prompt (~380 tokens output, 32k context, all 48 layers 
 
 **vulkan** is used: ~17 % faster and no warm-up delay. rocm was uninstalled.
 
-thinking mode is left **off** for the agent: on a 12b model it multiplies response time for little quality gain.
+## thinking
+
+stays **on** (measured 2026-12-31 on `ternary-bonsai-2.5-27b`). without it, 8080+9090+1234 came out as 29514 instead of 18404.
+
+- hermes can set an effort (`agent.reasoning_effort` in `config.yaml`, it is on `low`), but this model only knows on and off: `low` and `high` both got 15 of 15 sums right, with about 100 thinking tokens and 4.5 s each. only `none` changes something, and that is the wrong answer above.
+- one `low` answer to the same sum was wrong in a first single try, so numbers that matter are better computed with a tool than in the model's head.
+- a short reply takes about 20 s when lm studio has to load the model first; a task with several tool calls (read two files, add up with python, write, read back) took 16 s.
 
 ## design decisions
 
 - **separate lxc, not inside the docker lxc.** the agent can execute commands and edit files; keeping it in its own container limits the blast radius and lets me snapshot/restore it independently.
-- **inference on the main pc, not on the server.** the server has a 2-core cpu and an igpu, useless for llms. the pc's 16 gb gpu runs a 12b model at interactive speed. trade-off: the agent only answers while the pc is on (accepted; it's a personal assistant, not a 24/7 service).
-- **qat 4-bit weights** instead of a regular post-training quant: near full-precision quality at ~¼ of the memory.
+- **inference on the main pc, not on the server.** the server has a 2-core cpu and an igpu, useless for llms. the pc's 16 gb gpu runs a 27b model at interactive speed. trade-off: the agent only answers while the pc is on (accepted; it's a personal assistant, not a 24/7 service).
 - **telegram via outbound polling:** the gateway connects out to telegram, so nothing is exposed to the internet and it works behind ds-lite/cgnat, same as the website.
 - **access locked down:** the gateway denies every user that isn't on the allowlist (`TELEGRAM_ALLOWED_USERS`, numeric user id, not @username). bot token and allowlist live in `~/.hermes/.env` on the container, never in this repo.
-- **lm studio reachable from the two lxcs only:** the windows firewall allows the api port only from the agent lxc and the docker lxc (the discord bot's fallback model), all on fixed addresses; lm studio's own broad allow rules are disabled.
+- **lm studio reachable from the agent lxc only:** the windows firewall allows the api port from its fixed address and nothing else; lm studio's own broad allow rules are disabled.
 - **in the daily (evening) proxmox backup:** agent memory, skills and config are restorable.
 
 ## setup (summary)
@@ -57,6 +62,7 @@ thinking mode is left **off** for the agent: on a 12b model it multiplies respon
    ```bash
    curl -s http://<pc-lan-ip>:1234/v1/models
    ```
+   lm studio answers a request for a model it doesn't have with the one it has, so check the id in `config.yaml` after changing the model.
 2. **lxc:** debian 13 template, unprivileged, onboot. install hermes with the official installer, then point it at lm studio:
    ```bash
    hermes model            # → LM Studio / Custom endpoint → http://<pc-lan-ip>:1234/v1
@@ -77,11 +83,10 @@ thinking mode is left **off** for the agent: on a 12b model it multiplies respon
 
 see [`config.example.yaml`](config.example.yaml) and [`.env.example`](.env.example) for the non-secret shape of the config.
 
-## daily status report (read-only)
+## daily status report
 
-every evening the agent posts a status report to telegram: containers and health, disks, ssd thin pool, smart health of both drives, the latest backups, auto-deploy state, pending os updates and open renovate prs.
+not hermes' job any more: [deploy/homelab-report.timer](../deploy/homelab-report.timer) on the proxmox host sends it. the old cron job `homelab-report` in hermes is **paused**; resuming it would send the report twice.
 
-- **no llm involved:** a cron job with `--no-agent` runs [`homelab-report.example.sh`](homelab-report.example.sh), so the report also arrives while the main pc is off and can't hallucinate an "all good".
-- **read-only by construction, not by prompt:** the agent's ssh key is accepted by the docker lxc and the proxmox host only with a forced command (`restrict,command="…"` in `authorized_keys`). whatever the model types, the hosts only ever run [`status/status-docker.sh`](../status/status-docker.sh) / [`status/status-pve.sh`](../status/status-pve.sh).
-- changes to the servers are never done by the local model; they go through reviewed pull requests.
-
+- before starting the lxc after a longer break, check that the job is still paused: hermes catches up on missed runs (`cron.catch_up_missed`).
+- [`homelab-report.example.sh`](homelab-report.example.sh) is that old script, kept for the trial.
+- the agent's ssh key is accepted by the docker lxc and the proxmox host only with a forced command (`restrict,command="…"` in `authorized_keys`). whatever the model types, the hosts only ever run [`status/status-docker.sh`](../status/status-docker.sh) / [`status/status-pve.sh`](../status/status-pve.sh). changes to the servers go through reviewed pull requests.
