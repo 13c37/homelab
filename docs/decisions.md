@@ -31,6 +31,7 @@ what the decisions have in common, as a guide for new ones. a specific decision 
 - **vaultwarden, as a replacement or a backup of bitwarden:** a second server doesn't sync with the cloud vault and would sit on a box without an off-site copy. a weekly encrypted export covers the backup instead (see the readme).
 - **spotdl synced from spotify (liked songs or playlists):** needs the spotify web api with user login since february 2026, so a premium developer app; i don't have premium. a rolling liked-songs window is impossible without it.
 - **radarr and sonarr web uis, nzb360 or cupola on the phone** instead of seerr: sonarr can only search, not browse; nzb360 charges for remote management; cupola needs seerr for browsing anyway.
+- **syncthing, freefilesync or immich for the picture folders of the main pc:** an hourly robocopy task that only adds and updates stays. a deletion on the pc must not reach the server; syncthing would pass it on, freefilesync's update mode does what robocopy already does, and immich is for viewing: uploads go into its own library, not the folders on the share.
 - **tailscale funnel for the website:** worked, but only on a `.ts.net` name. replaced by a cloudflare tunnel when the site got its own domain.
 
 - **sharing more than the open papers with the swarm helper** (its "all collections" or anna's archive parts): those are mostly books, comics and software without a licence to pass them on. only the cc by and cc0 paper bundles run, see the [media readme](../stacks/media/README.md#what-does-papers-share).

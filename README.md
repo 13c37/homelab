@@ -161,7 +161,7 @@ pct stop <new-id> && pct destroy <new-id>
 
 **second copy:** the backups share the hdd with the media, so a task on the main pc ([backup/pull.ps1](backup/pull.ps1)) pulls the newest archive of each lxc and the newest host config every sunday, compares checksums and keeps two of each. it also adds new immich originals and database dumps; a photo deleted on the server stays in the copy. it pulls over ssh, so the server has no access to the pc. the daily report warns when the last good copy is older than 8 days. to restore from it, copy the archive back into the backup storage's `dump` folder first.
 
-**accepted risk:** no off-site copy, and the media (except the immich photos) has no second copy. new photos wait up to a week for theirs. theft or fire loses server and pc together.
+**accepted risk:** no off-site copy, and the media (except the immich photos) has no second copy. new photos wait up to a week for theirs. pictures deleted on the main pc stay on the share (its hourly copy there never deletes), which is then the only place they exist. theft or fire loses server and pc together.
 
 ## roadmap
 
