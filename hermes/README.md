@@ -25,7 +25,7 @@ flowchart LR
 |---|---|---|
 | hermes agent + gateway | dedicated lxc (debian 13) | agent runtime, memory, skills, telegram connector |
 | lm studio | my main pc | serves the model through its openai-compatible endpoint |
-| model | `ternary-bonsai-2.5-27b` (prism-ml, `Q2_0`, 7.7 gb, plus image file) | fits fully in 16 gb vram at 64k context with a 4-bit kv cache, 13.0 gb in use with desktop apps open; about 49 tok/s, a 12k-token log is read in 18 s. only the agent uses it |
+| model | `ternary-bonsai-2.5-27b-mtp` (prism-ml, `Q2_0` with draft head, 7.9 gb, plus image file) | fits fully in 16 gb vram at 64k context with a 4-bit kv cache, 13.2 gb in use with desktop apps open; about 62 tok/s, 42 to 45 with the draft head off; a 12k-token log is read in 18 s. *draft mtp* must be on in the model's load settings. only the agent uses it |
 | telegram bot | telegram | chat interface from anywhere, no port forwarding |
 
 ## runtime benchmark (lm studio)
@@ -43,7 +43,7 @@ measured with the first model, a gemma 4 12b (~380 tokens output, 32k context, a
 
 stays **on** (measured 2026-12-31 on `ternary-bonsai-2.5-27b`). without it, 8080+9090+1234 came out as 29514 instead of 18404.
 
-- the effort (`agent.reasoning_effort` in `config.yaml`) is on `medium`. the model knows `medium` and `xhigh` (its default); `low` isn't supported and behaves close to `xhigh` ([model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF)). one growth question took 600 thinking tokens on `medium` (right), while `xhigh` hit the 1500 token limit without an answer. easy sums need about 100 either way. `none` gives the wrong answer above.
+- the effort (`agent.reasoning_effort` in `config.yaml`) is on `medium`. the model knows `medium` and `xhigh` (its default); `low` isn't supported and behaves close to `xhigh` ([model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF)). measured, `medium` and `low` are equally slow: the same growth question took 440 to 1314 tokens on `medium` and 563 to 652 on `low`, and a harder one hit a 1500 token limit on both. so `medium` is set because it is supported, not because it is faster. `none` gives the wrong answer above.
 - one `low` answer to the same sum was wrong in a first single try, so numbers that matter are better computed with a tool than in the model's head.
 - a short reply takes about 20 s when lm studio has to load the model first; a task with several tool calls (read two files, add up with python, write, read back) took 16 s.
 

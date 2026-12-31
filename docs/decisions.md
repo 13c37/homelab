@@ -37,7 +37,7 @@ what the decisions have in common, as a guide for new ones. a specific decision 
 - **sharing more than the open papers with the swarm helper** (its "all collections" or anna's archive parts): those are mostly books, comics and software without a licence to pass them on. only the cc by and cc0 paper bundles run, see the [media readme](../stacks/media/README.md#what-does-papers-share).
 
 ## why hermes is back
-- **hermes, the self-hosted agent, runs again since 2026-12-31**, planned as a two-week trial and kept the same day after the tests passed. a better model fits the pc now (`ternary-bonsai-2.5-27b`), which fixes one of the reasons it was retired: the weak tool use. the others still hold: it only answers while the pc is on, and it can run commands in its lxc and reach the lan. it gets no rights on the servers, and the status report stays a systemd timer.
+- **hermes, the self-hosted agent, runs again since 2026-12-31**, planned as a two-week trial and kept the same day after the tests passed. a better model fits the pc now (`ternary-bonsai-2.5-27b-mtp`), which fixes one of the reasons it was retired: the weak tool use. the others still hold: it only answers while the pc is on, and it can run commands in its lxc and reach the lan. it gets no rights on the servers, and the status report stays a systemd timer.
 
 ## open
 - [ ] remote access to jellyfin from the phone without tailscale on it (likely the cloudflare tunnel).
