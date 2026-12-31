@@ -3,5 +3,12 @@ model:
   provider: custom                       # or "lmstudio" (first-class provider)
   base_url: http://<pc-lan-ip>:1234/v1   # LM Studio OpenAI-compatible endpoint
   default: <model-id>                    # id as returned by GET /v1/models
+  context_length: 65536                  # hermes needs at least 64,000; same value as in lm studio
+
+agent:
+  reasoning_effort: low                  # "none" turns thinking off, see README.md
+
+cron:
+  catch_up_missed: true                  # default: a missed job runs at the next start
 
 timezone: Europe/Berlin                  # cron expressions are read in this timezone

@@ -47,7 +47,8 @@ flowchart LR
   hdd --- mdl
   hdd --- lain
   report -->|https| tg
-  lain -->|fallback model, lan| lms[lm studio<br>on main pc]
+  hermes[hermes lxc<br>ai agent, on trial] -->|lan| lms[lm studio<br>on main pc]
+  hermes -->|https| tg
 ```
 
 ## services
@@ -63,7 +64,7 @@ flowchart LR
 | [site](stacks/site) | static website served by caddy, public on [13c37.dev](https://13c37.dev) through a cloudflare tunnel | internet (https) |
 | [musicdl](stacks/musicdl) | downloads the songs on my lists (csv export, spotify account data or `artist - title` lines on the share) from youtube music into the jellyfin library, one playlist per list | no host ports, outbound only |
 | [media](stacks/media) | library management for jellyfin, also usable from the phone; shares openly licensed research papers through the vpn | lan + tailscale |
-| [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, the local model on the main pc as fallback) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
+| [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, no local model) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [daily report](status/homelab-report.sh) | every evening: problems first, then disks, backups and pending updates, the rest folded | telegram message, outbound only |
 | backups | daily (evening) proxmox backup of both lxcs to the hdd; the newest of each is [copied to the main pc](backup/pull.ps1) every week, with the immich photos | |
@@ -78,7 +79,7 @@ bitwarden/export.ps1    weekly bitwarden vault export (runs on the main pc)
 deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site and bot sync
 docker/daemon.json      docker daemon settings inside the lxc (log rotation, live-restore)
 docs/decisions.md       rejected ideas and open items
-hermes/                 retired ai agent lxc: setup notes, kept until the lxc is deleted
+hermes/                 ai agent in its own lxc, on trial until 2027-01-14: setup notes
 proxmox/docker-lxc.conf lxc definition (unprivileged, nesting, igpu passthrough, hdd bind mount)
 samba/smb.conf          file share config (reference copy, applied by hand)
 stacks/<service>/       one docker compose stack per service
