@@ -67,14 +67,14 @@ flowchart LR
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, no local model) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [daily report](status/homelab-report.sh) | every evening: problems first, then disks, backups and pending updates, the rest folded | telegram message, outbound only |
-| backups | daily (evening) proxmox backup of both lxcs to the hdd; the newest of each is [copied to the main pc](backup/pull.ps1) every week, with the immich photos | |
+| backups | daily (evening) proxmox backup of both lxcs to the hdd; the newest of each is [copied to the main pc](backup/pull.ps1) every week, with the immich photos and the picture folders | |
 | [bitwarden export](bitwarden/export.ps1) | weekly password-protected export of my bitwarden vault, on the main pc and on the hdd | |
 
 ## layout
 
 ```
 .github/workflows/      ci: secret scan, compose validation, shellcheck
-backup/pull.ps1         weekly copy of the newest backups and the immich photos to the main pc (runs there)
+backup/pull.ps1         weekly copy of the newest backups, the immich photos and the picture folders to the main pc (runs there)
 bitwarden/export.ps1    weekly bitwarden vault export (runs on the main pc)
 deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site and bot sync
 docker/daemon.json      docker daemon settings inside the lxc (log rotation, live-restore)
@@ -159,9 +159,9 @@ pct stop <new-id> && pct destroy <new-id>
 
 `<storage>` needs room for the container's full contents and has to allow containers (`pvesm status --content rootdir`; for a directory storage that only holds backups, `pvesm set <storage> --content backup,rootdir`). not the ssd pool if the copy doesn't clearly fit: the running containers write to the same pool, and they break when it's full. i repeat this every few months.
 
-**second copy:** the backups share the hdd with the media, so a task on the main pc ([backup/pull.ps1](backup/pull.ps1)) pulls the newest archive of each lxc and the newest host config every sunday, compares checksums and keeps two of each. it also adds new immich originals and database dumps; a photo deleted on the server stays in the copy. it pulls over ssh, so the server has no access to the pc. the daily report warns when the last good copy is older than 8 days. to restore from it, copy the archive back into the backup storage's `dump` folder first.
+**second copy:** the backups share the hdd with the media, so a task on the main pc ([backup/pull.ps1](backup/pull.ps1)) pulls the newest archive of each lxc and the newest host config every sunday, compares checksums and keeps two of each. it also adds new immich originals, database dumps and the picture folders of the share (videos in them too); a file deleted on the server stays in the copy. it pulls over ssh, so the server has no access to the pc. the daily report warns when the last good copy is older than 8 days. to restore from it, copy the archive back into the backup storage's `dump` folder first.
 
-**accepted risk:** no off-site copy, and the media (except the immich photos) has no second copy. new photos wait up to a week for theirs. pictures deleted on the main pc stay on the share (its hourly copy there never deletes), which is then the only place they exist. theft or fire loses server and pc together.
+**accepted risk:** no off-site copy, and the media (except the immich photos and the picture folders) has no second copy. new photos and pictures wait up to a week for theirs. pictures deleted on the main pc stay on the share (its hourly copy there never deletes) and in the weekly copy. theft or fire loses server and pc together.
 
 ## roadmap
 

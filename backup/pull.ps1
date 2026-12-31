@@ -5,8 +5,8 @@
 .DESCRIPTION
   the server keeps its backups on the same hdd as the media. this pulls the newest archive per lxc
   and the newest host config over ssh, compares sha256 on both sides, and only then deletes older
-  copies. new immich photos are added to an immich folder there; photos deleted on the server stay in
-  the copy. -Setup registers the weekly task and runs a first copy.
+  copies. new immich photos and the picture folders of the share are added to folders there; files
+  deleted on the server stay in the copy. -Setup registers the weekly task and runs a first copy.
   restore: copy the archive back to the backup storage's dump folder, then see "restore" in the readme.
 .EXAMPLE
   pwsh -File .\backup\pull.ps1 -Setup
@@ -18,6 +18,7 @@ param(
   [string]$Server = 'pve',                              # ssh alias of the proxmox host, key login
   [string]$Source = '/mnt/hdd/backups',
   [string]$Photos = '/mnt/hdd/media/immich',
+  [string]$Pictures = '/mnt/hdd/media/Bilder',
   [string]$Marker = 'Z:\backups\server-copy\last-ok.txt',   # read by status/status-docker.sh
   [int]$Keep = 2                                        # archives kept per lxc
 )
@@ -30,7 +31,7 @@ $tar = "$env:SystemRoot\System32\tar.exe"
 $opts = '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=30'
 
 if ($Setup) {
-  $arg = "-NoProfile -NonInteractive -WindowStyle Hidden -File `"$PSCommandPath`" -Dest `"$Dest`" -Server `"$Server`" -Source `"$Source`" -Photos `"$Photos`" -Marker `"$Marker`" -Keep $Keep"
+  $arg = "-NoProfile -NonInteractive -WindowStyle Hidden -File `"$PSCommandPath`" -Dest `"$Dest`" -Server `"$Server`" -Source `"$Source`" -Photos `"$Photos`" -Pictures `"$Pictures`" -Marker `"$Marker`" -Keep $Keep"
   $action = New-ScheduledTaskAction -Execute (Get-Command pwsh).Source -Argument $arg
   $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 12:30
   $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
@@ -47,27 +48,27 @@ function Invoke-Server([string]$cmd) {
   $out
 }
 
-# originals and database dumps only: immich can rebuild thumbnails and converted videos
-function Copy-Photos {
+# adds new and changed files, never deletes: some pictures exist only on the server
+function Copy-Files([string]$From, [string]$Name, [string]$Folders) {
   [Console]::OutputEncoding = [Text.Encoding]::UTF8
-  $dir = Join-Path $Dest 'immich'
+  $dir = Join-Path $Dest $Name
   New-Item -ItemType Directory -Force $dir | Out-Null
   # a missing photo folder or an unreadable file is an error: "0 new files" would hide it behind a green marker
-  $find = "cd '$Photos' || exit 1; for d in library upload profile backups; do [ ! -d `$d ] || find `$d -type f ! -name '.immich' ! -name '*.tmp' -printf '%s %p\n' || exit 1; done"
+  $find = "cd '$From' || exit 1; for d in $Folders; do [ ! -d `$d ] || find `$d -type f ! -name '.immich' ! -name '*.tmp' -printf '%s %p\n' || exit 1; done"
   $need = @(foreach ($line in Invoke-Server $find) {
     $size, $path = $line -split ' ', 2
     $have = Get-Item -LiteralPath (Join-Path $dir $path) -ErrorAction SilentlyContinue
     if (-not $have -or $have.Length -ne [long]$size) { [pscustomobject]@{ Path = $path; Size = [long]$size } }
   })
   $sum = [long]($need | Measure-Object Size -Sum).Sum
-  if ((Get-PSDrive (Split-Path $Dest -Qualifier).TrimEnd(':')).Free -lt $sum + 20GB) { throw "not enough space on $Dest for the photos" }
+  if ((Get-PSDrive (Split-Path $Dest -Qualifier).TrimEnd(':')).Free -lt $sum + 20GB) { throw "not enough space on $Dest for $Name" }
   # small batches: a stopped run goes on where it was
   for ($i = 0; $i -lt $need.Count; $i += 200) {
     $paths = $need[$i..([math]::Min($i + 199, $need.Count - 1))].Path
-    $paths | & $ssh @opts $Server "tr -d '\r' | tar -C '$Photos' -cf - --verbatim-files-from -T -" | & $tar --options hdrcharset=UTF-8 -xf - -C $dir
-    if ($LASTEXITCODE) { throw 'photo copy failed' }
-    $sums = $paths | & $ssh @opts $Server "cd '$Photos' && tr -d '\r' | tr '\n' '\0' | xargs -0 sha256sum --zero | tr '\0' '\n'"
-    if (@($sums).Count -ne @($paths).Count) { throw 'photo checksums are incomplete' }
+    $paths | & $ssh @opts $Server "tr -d '\r' | tar -C '$From' -cf - --verbatim-files-from -T -" | & $tar --options hdrcharset=UTF-8 -xf - -C $dir
+    if ($LASTEXITCODE) { throw "$Name copy failed" }
+    $sums = $paths | & $ssh @opts $Server "cd '$From' && tr -d '\r' | tr '\n' '\0' | xargs -0 sha256sum --zero | tr '\0' '\n'"
+    if (@($sums).Count -ne @($paths).Count) { throw "$Name checksums are incomplete" }
     foreach ($line in $sums) {
       $file = Join-Path $dir $line.Substring(66)
       if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $line.Substring(0, 64)) {
@@ -76,9 +77,7 @@ function Copy-Photos {
       }
     }
   }
-  Get-ChildItem (Join-Path $dir 'backups') -Filter '*.sql.gz' -ErrorAction SilentlyContinue |
-    Sort-Object LastWriteTime -Descending | Select-Object -Skip 14 | Remove-Item
-  Write-Log "ok: immich, $($need.Count) new files ($([math]::Round($sum / 1GB, 2)) gb, sha256 matches)"
+  Write-Log "ok: $Name, $($need.Count) new files ($([math]::Round($sum / 1GB, 2)) gb, sha256 matches)"
 }
 
 $code = 0
@@ -115,7 +114,11 @@ try {
       Select-Object -Skip $Keep | Remove-Item
   }
 
-  Copy-Photos
+  # originals and database dumps only: immich can rebuild thumbnails and converted videos
+  Copy-Files $Photos 'immich' 'library upload profile backups'
+  Get-ChildItem (Join-Path $Dest 'immich\backups') -Filter '*.sql.gz' -ErrorAction SilentlyContinue |
+    Sort-Object LastWriteTime -Descending | Select-Object -Skip 14 | Remove-Item
+  Copy-Files $Pictures 'Bilder' '.'
 
   try {
     New-Item -ItemType Directory -Force (Split-Path $Marker) | Out-Null
