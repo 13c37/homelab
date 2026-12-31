@@ -6,7 +6,7 @@ model:
   context_length: 65536                  # hermes needs at least 64,000; same value as in lm studio
 
 agent:
-  reasoning_effort: low                  # "none" turns thinking off, see README.md
+  reasoning_effort: medium               # not "low" (unsupported) or "none" (wrong sums), see README.md
 
 cron:
   catch_up_missed: true                  # default: a missed job runs at the next start
