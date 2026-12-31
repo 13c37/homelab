@@ -53,6 +53,9 @@ stays **on** (measured 2026-12-31 on `ternary-bonsai-2.5-27b`). without it, 8080
 - **inference on the main pc, not on the server.** the server has a 2-core cpu and an igpu, useless for llms. the pc's 16 gb gpu runs a 27b model at interactive speed. trade-off: the agent only answers while the pc is on (accepted; it's a personal assistant, not a 24/7 service).
 - **telegram via outbound polling:** the gateway connects out to telegram, so nothing is exposed to the internet and it works behind ds-lite/cgnat, same as the website.
 - **access locked down:** the gateway denies every user that isn't on the allowlist (`TELEGRAM_ALLOWED_USERS`, numeric user id, not @username). bot token and allowlist live in `~/.hermes/.env` on the container, never in this repo.
+- **no lan access:** the proxmox firewall sits outside the lxc, so the agent can't switch it off. it may reach lm studio, dns, ssh for the read-only status check and the internet over ipv4; the rest of the lan, the tailnet and all ipv6 are rejected.
+  - it filters this one lxc (`/etc/pve/firewall/<ctid>.fw`, needs `firewall=1` on its network card). the datacenter switch has to be on with every policy on `ACCEPT`, and the host's own firewall is off in `host.fw`; the default policy would lock me out of the host.
+  - ipv6 is off completely because the provider changes the lan prefix. `precedence ::ffff:0:0/96 100` in the lxc's `/etc/gai.conf` makes programs use ipv4 first, otherwise each new connection waits for a timeout.
 - **lm studio reachable from the agent lxc only:** the windows firewall allows the api port from its fixed address and nothing else; lm studio's own broad allow rules are disabled.
 - **in the daily (evening) proxmox backup:** agent memory, skills and config are restorable.
 
