@@ -27,7 +27,6 @@ $taskName = 'homelab-backup-copy'
 # full paths: another ssh in PATH (git's) reads other config and key locations
 $ssh = "$env:SystemRoot\System32\OpenSSH\ssh.exe"
 $scp = "$env:SystemRoot\System32\OpenSSH\scp.exe"
-$tar = "$env:SystemRoot\System32\tar.exe"
 $opts = '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=30'
 
 if ($Setup) {
@@ -65,8 +64,12 @@ function Copy-Files([string]$From, [string]$Name, [string]$Folders) {
   # small batches: a stopped run goes on where it was
   for ($i = 0; $i -lt $need.Count; $i += 200) {
     $paths = $need[$i..([math]::Min($i + 199, $need.Count - 1))].Path
-    $paths | & $ssh @opts $Server "tr -d '\r' | tar -C '$From' -cf - --verbatim-files-from -T -" | & $tar --options hdrcharset=UTF-8 -xf - -C $dir
+    # not windows' tar.exe: it skips files with an emoji in the name
+    $script:tmp = Join-Path $Dest "$Name.tar.tmp"
+    $paths | & $ssh @opts $Server "tr -d '\r' | tar -C '$From' -cf - --verbatim-files-from -T -" > $script:tmp
     if ($LASTEXITCODE) { throw "$Name copy failed" }
+    [Formats.Tar.TarFile]::ExtractToDirectory($script:tmp, $dir, $true)
+    Remove-Item -LiteralPath $script:tmp
     $sums = $paths | & $ssh @opts $Server "cd '$From' && tr -d '\r' | tr '\n' '\0' | xargs -0 sha256sum --zero | tr '\0' '\n'"
     if (@($sums).Count -ne @($paths).Count) { throw "$Name checksums are incomplete" }
     foreach ($line in $sums) {
