@@ -32,6 +32,8 @@ what the decisions have in common, as a guide for new ones. a specific decision 
 - **radarr and sonarr web uis, nzb360 or cupola on the phone** instead of seerr: sonarr can only search, not browse; nzb360 charges for remote management; cupola needs seerr for browsing anyway.
 - **tailscale funnel for the website:** worked, but only on a `.ts.net` name. replaced by a cloudflare tunnel when the site got its own domain.
 
+- **sharing more than the open papers with the swarm helper** (its "all collections" or anna's archive parts): those are mostly books, comics and software without a licence to pass them on. only the cc by and cc0 paper bundles run, see the [media readme](../stacks/media/README.md#what-does-papers-share).
+
 ## open
 - [ ] remote access to jellyfin from the phone without tailscale on it (likely the cloudflare tunnel).
 - [ ] more storage (bigger hdd or ssd): considered, not decided.

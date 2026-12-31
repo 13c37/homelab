@@ -48,6 +48,30 @@ services:
       - ./config/qbittorrent:/config
       - /media/video/torrents:/data/torrents
 
+  # shares openly licensed papers (cc by, cc0) over bittorrent, only through the vpn. what it may
+  # join and why it is safe to share: "what does papers share?" in README.md.
+  papers:
+    build: ./papers
+    image: papers:local
+    pull_policy: build
+    container_name: papers
+    restart: unless-stopped
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        restart: true
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 0.5
+    stop_signal: SIGINT         # the helper saves its progress on this one
+    stop_grace_period: 30s
+    volumes:
+      - /media/papers:/app/data   # must exist and belong to 1000:1000, about 20 gb at most
+
   prowlarr:
     <<: *app
     image: linuxserver/prowlarr:3.2.1

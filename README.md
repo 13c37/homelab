@@ -62,7 +62,7 @@ flowchart LR
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
 | [site](stacks/site) | static website served by caddy, public on [13c37.dev](https://13c37.dev) through a cloudflare tunnel | internet (https) |
 | [musicdl](stacks/musicdl) | downloads the songs on my lists (csv export, spotify account data or `artist - title` lines on the share) from youtube music into the jellyfin library, one playlist per list | no host ports, outbound only |
-| [media](stacks/media) | library management for jellyfin, also usable from the phone | lan + tailscale |
+| [media](stacks/media) | library management for jellyfin, also usable from the phone; shares openly licensed research papers through the vpn | lan + tailscale |
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, the local model on the main pc as fallback) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [daily report](status/homelab-report.sh) | every evening: problems first, then disks, backups and pending updates, the rest folded | telegram message, outbound only |
