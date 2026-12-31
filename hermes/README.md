@@ -43,7 +43,7 @@ measured with the first model, a gemma 4 12b (~380 tokens output, 32k context, a
 
 stays **on** (measured 2026-12-31 on `ternary-bonsai-2.5-27b`). without it, 8080+9090+1234 came out as 29514 instead of 18404.
 
-- hermes can set an effort (`agent.reasoning_effort` in `config.yaml`, it is on `low`), but this model only knows on and off: `low` and `high` both got 15 of 15 sums right, with about 100 thinking tokens and 4.5 s each. only `none` changes something, and that is the wrong answer above.
+- the effort (`agent.reasoning_effort` in `config.yaml`) is on `medium`. the model knows `medium` and `xhigh` (its default); `low` isn't supported and behaves close to `xhigh` ([model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF)). one growth question took 600 thinking tokens on `medium` (right), while `xhigh` hit the 1500 token limit without an answer. easy sums need about 100 either way. `none` gives the wrong answer above.
 - one `low` answer to the same sum was wrong in a first single try, so numbers that matter are better computed with a tool than in the model's head.
 - a short reply takes about 20 s when lm studio has to load the model first; a task with several tool calls (read two files, add up with python, write, read back) took 16 s.
 
