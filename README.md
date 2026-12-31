@@ -28,7 +28,7 @@ flowchart LR
       kuma[uptime kuma]
       bes[beszel]
       hp[homepage]
-      media[media stack<br>seerr, radarr, sonarr, prowlarr,<br>qbittorrent behind a vpn]
+      media[media stack<br>library management for jellyfin]
       mdl[musicdl]
       smb[samba share 'media']
       lain[lain<br>discord music bot]
@@ -62,7 +62,7 @@ flowchart LR
 | [homepage](stacks/homepage) | dashboard with links and live status | `:3010`, lan |
 | [site](stacks/site) | static website served by caddy, public on [13c37.dev](https://13c37.dev) through a cloudflare tunnel | internet (https) |
 | [musicdl](stacks/musicdl) | downloads the songs on my lists (csv export, spotify account data or `artist - title` lines on the share) from youtube music into the jellyfin library, one playlist per list | no host ports, outbound only |
-| [media](stacks/media) | movie and tv library: seerr to browse and request titles (also from the phone), prowlarr, radarr, sonarr and qbittorrent (qbittorrent only through a vpn container), played by jellyfin | `:5055`, `:9696`, `:7878`, `:8989`, `:8080`, lan + tailscale |
+| [media](stacks/media) | library management for jellyfin, also usable from the phone | lan + tailscale |
 | [lain](stacks/lain) | discord music bot (patched lavamusic + lavalink), plain-text replies and an llm chat (a cloud api, the local model on the main pc as fallback) with private web search (searxng) and charts (quickchart), plus an attachment archive on the hdd (`/media/lain-archive`, 20 gb cap per server); the bot's code is in a private repo | discord only, no host ports |
 | [samba](samba/smb.conf) | `media` share for windows, dedicated user, no guest access | lan |
 | [daily report](status/homelab-report.sh) | every evening: problems first, then disks, backups and pending updates, the rest folded | telegram message, outbound only |
