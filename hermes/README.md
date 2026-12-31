@@ -1,6 +1,6 @@
 # hermes: self-hosted ai agent
 
-> **on trial until 2027-01-14.** retired on 2026-12-23, back since 2026-12-31 with a better model. why, and what would retire it again: [docs/decisions.md](../docs/decisions.md#on-trial).
+> retired on 2026-12-23, back since 2026-12-31 with a better model. why: [docs/decisions.md](../docs/decisions.md#why-hermes-is-back).
 
 [hermes agent](https://github.com/NousResearch/hermes-agent) (nous research) running in its own lxc on the proxmox host, reachable from my phone through a private telegram bot. the model runs **locally on my main pc** via lm studio: no cloud llm, no api costs, prompts never leave the house.
 
@@ -88,5 +88,5 @@ see [`config.example.yaml`](config.example.yaml) and [`.env.example`](.env.examp
 not hermes' job any more: [deploy/homelab-report.timer](../deploy/homelab-report.timer) on the proxmox host sends it. the old cron job `homelab-report` in hermes is **paused**; resuming it would send the report twice.
 
 - before starting the lxc after a longer break, check that the job is still paused: hermes catches up on missed runs (`cron.catch_up_missed`).
-- [`homelab-report.example.sh`](homelab-report.example.sh) is that old script, kept for the trial.
+- [`homelab-report.example.sh`](homelab-report.example.sh) is that old script, kept for reference.
 - the agent's ssh key is accepted by the docker lxc and the proxmox host only with a forced command (`restrict,command="…"` in `authorized_keys`). whatever the model types, the hosts only ever run [`status/status-docker.sh`](../status/status-docker.sh) / [`status/status-pve.sh`](../status/status-pve.sh). changes to the servers go through reviewed pull requests.
