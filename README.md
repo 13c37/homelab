@@ -47,7 +47,7 @@ flowchart LR
   hdd --- mdl
   hdd --- lain
   report -->|https| tg
-  hermes[hermes lxc<br>ai agent, on trial] -->|lan| lms[lm studio<br>on main pc]
+  hermes[hermes lxc<br>ai agent] -->|lan| lms[lm studio<br>on main pc]
   hermes -->|https| tg
 ```
 
@@ -79,7 +79,7 @@ bitwarden/export.ps1    weekly bitwarden vault export (runs on the main pc)
 deploy/                 gitops: deploy script + systemd timers (merge to main = deploy), site and bot sync
 docker/daemon.json      docker daemon settings inside the lxc (log rotation, live-restore)
 docs/decisions.md       rejected ideas and open items
-hermes/                 ai agent in its own lxc, on trial until 2027-01-14: setup notes
+hermes/                 ai agent in its own lxc: setup notes
 proxmox/docker-lxc.conf lxc definition (unprivileged, nesting, igpu passthrough, hdd bind mount)
 samba/smb.conf          file share config (reference copy, applied by hand)
 stacks/<service>/       one docker compose stack per service
